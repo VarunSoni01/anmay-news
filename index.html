@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinCrisis Chronicles</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; transition: background 0.3s, color 0.3s; }
+  .dark { background: #0a0e1a; color: #e2e8f0; }
+  .light { background: #f0f4ff; color: #1a202c; }
+  input, select, textarea, button { font-family: inherit; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+  .notif { animation: fadeIn 0.3s; }
+  .card-hover:hover { border-color: #6366f1 !important; transform: translateY(-1px); }
+  .flip-card { perspective: 1000px; cursor: pointer; }
+  .flip-inner { transition: transform 0.5s; transform-style: preserve-3d; position:relative; min-height:160px; }
+  .flip-inner.flipped { transform: rotateY(180deg); }
+  .flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; position:absolute; width:100%; padding:24px; display:flex; align-items:center; justify-content:center; border-radius:12px; }
+  .flip-back { transform: rotateY(180deg); }
+  pre { white-space: pre-wrap; word-wrap: break-word; }
+  .xp-bar-fill { transition: width 0.5s ease; }
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #6366f133; border-radius: 3px; }
+  select option { background: #111827; color: #e2e8f0; }
+  .tab-btn { transition: all 0.2s; white-space: nowrap; }
+  .tab-btn:hover { opacity: 0.85; }
+  .section-nav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+  .section-btn { border:none; border-radius:8px; padding:6px 12px; cursor:pointer; font-size:12px; transition:all 0.2s; }
+</style>
+</head>
+<body class="dark">
+
+<div id="app"></div>
+
+<script>
+const EVENTS = [
+  {
+    id: 1, year: 1637, title: "Tulip Mania", emoji: "🌷",
+    category: "Rare & Hidden", tags: ["bubble", "speculation", "Netherlands"],
+    difficulty: "Beginner", region: "Europe",
+    short: "Duniya ka pehla recorded speculative bubble — tulip bulbs ki keemat aasman chhoo gayi, phir ek din sab kuch crash ho gaya.",
+    headline: '"TULIP PRICES COLLAPSE — MERCHANTS RUINED OVERNIGHT" — Amsterdam Gazette, 1637',
+    story: `Soch bhai — ek tulip ka bulb, ek ghar se zyada mehenga. Yahi hua tha 1637 mein Netherlands mein.
+
+17vi century mein tulips Europe mein nayi nayi aayi thi — Ottoman Empire se. Rare thi, sundar thi, aur elite log unhe status symbol maante the. Phir log unhe sirf is liye khareedne lage kyunki unhe lagta tha aage aur mehenga bikegi — yahi speculation hai.
+
+Futures contracts shuru hue — matlab log aisi cheez bech rahe the jo unke paas thi hi nahi. Ek 'Semper Augustus' bulb ki keemat 10,000 guilders tak pahunchi — ek skilled craftsman ki 10 saal ki kamaai.
+
+Phir February 1637 mein — ek auction mein koi buyer nahi aaya. Bas itna kaafi tha. Panic phail gaya, sabne ek saath bechna shuru kiya, aur prices 99% crash ho gayi. Hazaaron log tabah ho gaye.`,
+    concepts: ["Speculative Bubble", "Futures Contracts", "Greater Fool Theory", "Market Psychology"],
+    eli5: "Socho tumhare school mein sab log ek particular eraser collect karne lage. Pehle 5 rupaye mein mili, phir 50, phir 500 — sirf is liye ki sab khareed rahe the. Phir ek din kisi ne nahi kharida — aur sabki erasers waste ho gayi.",
+    hotTakes: ["Kuch economists kehte hain Tulip Mania utni buri nahi thi jitni batayi jaati hai — records exaggerated hain", "Yeh human greed ka pehla documented proof tha", "Aaj ka crypto market isi pattern ko follow karta hai"],
+    whatIf: "Agar Dutch government ne early regulation laati toh shayad bubble itna bada nahi hota — aur modern financial regulation ki history alag hoti.",
+    conspiracy: "Kuch historians kehte hain yeh myth hai — actual financial damage limited tha, media ne sensationalize kiya. Reality vs perception ka battle!",
+    globalImpact: "Netherlands ki economy ko temporary jhatka. Lekin asal impact yeh tha ki duniya ko pehli baar speculative bubbles ka concept samajh aaya.",
+    marketImpact: { stocks: "N/A (stock markets nahi the)", commodities: "Tulip prices 99% crash", interestRates: "Credit markets freeze", currency: "Dutch Guilder weakened" },
+    solutions: ["Government ne contracts void kiye", "Buyers ko nominal amount dene ki deal", "Market naturally reset hua"],
+    couldHavePrevented: "Early regulation, position limits, aur transparency se bubble itna bada nahi hota.",
+    learnings: ["Hype pe invest mat karo", "Agar price sirf is liye badh rahi hai ki log khareed rahe hain — danger signal", "Liquidity dry hote hi prices crash hoti hain"],
+    flashcards: [
+      { q: "Tulip Mania kab hua?", a: "1637, Netherlands" },
+      { q: "Kya hai 'Greater Fool Theory'?", a: "Main overpriced cheez khareed sakta hoon agar mujhe pata ho koi aur mujhse zyada mein kharidega" },
+      { q: "Futures Contract kya hota hai?", a: "Aaj price fix karke future mein buy/sell karne ka agreement" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "Tulip Mania ko 'speculative bubble' kyun kaha jaata hai? Economic principles ke saath explain karo." },
+      { type: "MBA", q: "Greater Fool Theory ko Tulip Mania ke context mein analyze karo aur modern markets mein iske parallels identify karo." },
+      { type: "CFA", q: "How did the absence of regulatory frameworks contribute to the Tulip Mania bubble of 1637?" }
+    ],
+    meme: `Bhai jab tulip bulb ek ghar se mehenga ho jaaye:
+Investor: 🤑 'Yeh toh rocket hai!'
+*Next day*
+Investor: 😭 'Meri tulip ki keemat zero?'
+Economy: 🌷➡️💀`,
+    expertQuotes: ['"Tulip Mania is the classic example of crowd psychology overriding rational valuation." — Charles Kindleberger, Manias, Panics and Crashes']
+  },
+  {
+    id: 2, year: 1720, title: "South Sea Bubble", emoji: "🚢",
+    category: "Corporate Scams & Frauds", tags: ["bubble", "UK", "fraud", "stock"],
+    difficulty: "Beginner", region: "Europe",
+    short: "Britain mein ek company ne promise kiya South America ka trade monopoly — investors pagal ho gaye, phir sab dub gaya.",
+    headline: '"SOUTH SEA COMPANY COLLAPSES — ISAAC NEWTON LOSES FORTUNE" — London Chronicle, 1720',
+    story: `Agar Isaac Newton — duniya ka sabse smart insaan — is scam mein phans sakta hai, toh koi bhi phans sakta hai.
+
+South Sea Company ko 1711 mein Britain ki government ke saath deal mili — Spanish colonies ke saath trade ka exclusive right. Problem? Spain ne kabhi permission nahi di. Lekin company ne investors ko sapne bechne shure kiye.
+
+1720 mein share price £100 se £1000 ho gayi — sirf mahino mein. Newton ne pehle sell kiya, profit kiya. Phir dekha prices aur badh rahi hain, FOMO mein wapas khareedha. Phir crash aaya — usne £20,000 (aaj ke ₹2 crore+) gawaye.
+
+Uski famous line thi: "I can calculate the motion of heavenly bodies, but not the madness of people."`,
+    concepts: ["Stock Bubble", "FOMO (Fear of Missing Out)", "Insider Trading", "Government-Corporate Nexus"],
+    eli5: "Socho school mein kisi ne kaha 'mera baap mujhe Disneyland le jaayega aur main apne dosto ko bhi le jaaunga' — sab log usse gifts dene lage advance mein. Phir pata chala uska baap toh Disneyland jaata hi nahi.",
+    hotTakes: ["Company ke directors ne pehle hi apne shares bech diye the — classic insider trading", "British government was complicit — usne bhi is scam se faayda uthaya", "Yeh scandal itna bada tha ki Britain ne pehla major financial regulation banaya"],
+    whatIf: "Agar proper disclosure laws hote toh Newton jaise smart log bhi blind investment nahi karte.",
+    conspiracy: "Kuch records kehte hain ki government ke andar ke log deliberately hype banaate the taaki public khareedti rahe jab tak insiders bech na lein.",
+    globalImpact: "France mein bhi similar Mississippi Bubble usi time crash hua. Dono ne Europe ki financial system ko hila diya.",
+    marketImpact: { stocks: "90% crash in months", commodities: "Trade routes disrupted", interestRates: "Credit markets froze", currency: "British Pound under pressure" },
+    solutions: ["South Sea Act 1720 — government ne intervention ki", "Directors ki property seize ki", "Bubble Act paas hua — new joint-stock companies pe restrictions"],
+    couldHavePrevented: "Transparency requirements aur independent audit se yeh scam early expose ho sakta tha.",
+    learnings: ["Smart hona market madness se nahi bachata", "FOMO sabse dangerous investor emotion hai", "Government aur corporate nexus investors ke liye dangerous hai"],
+    flashcards: [
+      { q: "South Sea Bubble kab tha?", a: "1720, Britain" },
+      { q: "FOMO kya hai?", a: "Fear of Missing Out — jab darr ke khareedta hai investor ki kahin reh na jaye" },
+      { q: "Newton ne kitna khoha?", a: "£20,000 — £1 million+ in today's money" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "South Sea Bubble ne British financial regulation ko kaise shape kiya?" },
+      { type: "MBA", q: "Behavioral finance ke lens se South Sea Bubble ka analysis karo — kaunse cognitive biases kaam kar rahe the?" },
+      { type: "CFA", q: "What parallels exist between the South Sea Bubble and modern IPO speculation?" }
+    ],
+    meme: `Isaac Newton:
+- Gravity discover ki ✅
+- Calculus invent kiya ✅
+- Laws of Motion ✅
+- Share market mein FOMO ❌
+
+Market: 'Gravity sirf apples pe apply hoti hai, stocks pe nahi' 📉`,
+    expertQuotes: ['"The South Sea Bubble demonstrated that markets can be irrational far longer than investors can remain solvent." — John Kenneth Galbraith']
+  },
+  {
+    id: 3, year: 1929, title: "The Great Crash & Great Depression", emoji: "📉",
+    category: "Stock Market Crashes", tags: ["depression", "USA", "unemployment", "deflation"],
+    difficulty: "Intermediate", region: "Global",
+    short: "1929 mein Wall Street crash ne Great Depression ko janm diya — duniya ki sabse badi economic catastrophe.",
+    headline: '"WALL STREET LAYS AN EGG" — Variety Magazine, October 30, 1929',
+    story: `1920s — 'Roaring Twenties.' America mein sab kuch perfect tha. Jobs the, parties thi, aur stock market rocket ki tarah upar ja rahi thi.
+
+Log margin pe khareed rahe the — matlab 10% paisa apna, 90% loan. Agar stock 10% bhi girta, toh poora paisa doob jaata. Bankers, factory workers, sab log stocks mein the.
+
+October 24, 1929 — 'Black Thursday.' Selling shuru huyi. October 29 — 'Black Tuesday.' $14 billion ek din mein ud gaye (aaj ke $200 billion+). Panic aisa tha ki log literally khidkiyon se koodne lage.
+
+Phir banks fail hone lage — kyunki unhone bhi stocks mein invest kiya tha. Factories band huyi. Unemployment 25% ho gayi. 1/4 Americans ke paas koi kaam nahi tha. Yeh 1933 tak chala.`,
+    concepts: ["Margin Trading", "Bank Run", "Deflation Spiral", "Keynesian Economics", "Unemployment"],
+    eli5: "Socho tumne dost se 90 rupaye udhaar lekar 100 rupaye ki game khareedai. Game ki value 10 rupaye ho gayi — ab tum 90 rupaye wapas kaise doge? Yahi 1929 mein crores logon ke saath hua.",
+    hotTakes: ["Federal Reserve ne galat kiya — usne money supply tight ki jab loose karni chahiye thi", "Hoover President ne free market pe choda — Roosevelt ne FDR New Deal se bacha", "Kuch economists kehte hain government intervention ne depression AUR badha diya"],
+    whatIf: "Agar Fed ne 1930-31 mein money supply tight na ki hoti, toh Great Depression sirf ek recession hoti — Milton Friedman ka argument.",
+    conspiracy: "Kuch log kehte hain bankers ko pehle se pata tha aur unhone shorts liye the crash se pehle.",
+    globalImpact: "Germany ki economy tabah huyi — Hitler ke rise ke liye economic conditions ne raasta banaya. Yeh directly WWII se connected hai.",
+    marketImpact: { stocks: "Dow Jones 89% crash (1929-1932)", commodities: "Farm prices 60% down, Dust Bowl", interestRates: "Deflation — prices girne lagi", currency: "Gold Standard collapse" },
+    solutions: ["FDR's New Deal — government jobs, public works", "FDIC — bank deposits insure kiye", "Glass-Steagall Act — investment aur commercial banking separate ki", "Social Security system banaya"],
+    couldHavePrevented: "Margin limits, bank regulation, aur Fed ka better monetary policy.",
+    learnings: ["Leverage (udhaar) mein speculate karna catastrophic ho sakta hai", "Central bank ki policy sabse important stabilizer hai", "Depression sirf financial nahi — political aur social catastrophe bhi laati hai"],
+    flashcards: [
+      { q: "Great Crash kab hua?", a: "October 1929, Black Tuesday" },
+      { q: "Margin Trading kya hai?", a: "Thoda paisa apna, zyada udhaar lekar invest karna" },
+      { q: "Great Depression mein US unemployment kitni thi?", a: "25% peak par" },
+      { q: "Glass-Steagall Act kya tha?", a: "Investment aur commercial banking ko alag karne ka 1933 ka law" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "Great Depression ne global geopolitics ko kaise affect kiya? WWII se connection explain karo." },
+      { type: "MBA", q: "Keynesian vs Monetarist approach to Great Depression — dono sides present karo." },
+      { type: "CFA", q: "How did the Federal Reserve's monetary policy errors of 1930-31 deepen the Great Depression?" },
+      { type: "CA", q: "Glass-Steagall Act ke provisions aur unka banking regulation pe long-term impact explain karo." }
+    ],
+    meme: `1929 Stock Broker:
+Monday: 'Main millionaire ban gaya!' 🤑
+Tuesday: 'Stocks thoda girein...' 😅
+Wednesday: 'Margin call aa gayi' 😰
+Thursday: 'Bank bhi band ho gaya' 😱
+Friday: Soup kitchen mein line mein khada hai 😭
+
+Leverage: The ultimate plot twist.`,
+    expertQuotes: ['"The stock market crash of 1929 was not the cause of the Great Depression — it was the trigger that revealed the underlying weaknesses." — Ben Bernanke', '"In the long run we are all dead." — John Maynard Keynes (on waiting for markets to self-correct)']
+  },
+  {
+    id: 4, year: 1944, title: "Bretton Woods Agreement", emoji: "🌐",
+    category: "Central Bank Disasters & Triumphs", tags: ["USA", "dollar", "gold", "IMF", "World Bank"],
+    difficulty: "Intermediate", region: "Global",
+    short: "WWII ke baad duniya ne ek naya global financial system banaya — aur US Dollar ko duniya ki reserve currency banaya.",
+    headline: '"44 NATIONS AGREE ON POST-WAR MONETARY ORDER" — New York Times, July 1944',
+    story: `July 1944. WWII abhi khatam nahi hua tha. Lekin 44 deshon ke representatives New Hampshire ke Bretton Woods hotel mein mile — post-war duniya ki financial system plan karne.
+
+Problem? Great Depression aur war ne sabki currencies barbad kar di thi. Koi kisi pe trust nahi karta tha.
+
+Solution? Sab currencies ko US Dollar se link karo. Dollar ko gold se link karo ($35 = 1 ounce gold). Is tarah ek stable system bana — Bretton Woods System.
+
+Sath hi IMF (International Monetary Fund) aur World Bank banaye gaye. IMF financially distressed countries ko bail out karta, World Bank development fund karta.
+
+Yeh system 1971 tak chala — tab Nixon ne gold link tod diya. Lekin US Dollar aaj bhi duniya ki reserve currency hai — Bretton Woods ki legacy.`,
+    concepts: ["Reserve Currency", "Gold Standard", "Fixed vs Floating Exchange Rates", "IMF", "World Bank", "Monetary Policy"],
+    eli5: "Socho school ke canteen mein sab alag alag tokens use karte the. Phir decide hua ki sirf ek token (dollar) sab accept karenge, aur uski value gold se fix rahegi. Canteen = duniya, token = dollar.",
+    hotTakes: ["Bretton Woods ne America ko unfair advantage diya — Triffin Dilemma", "IMF ke 'structural adjustment programs' ne developing countries ko aur tabah kiya", "Yeh system US imperialism ka economic version tha"],
+    whatIf: "Agar Keynes ka 'Bancor' proposal accept hota (ek neutral international currency), toh shayad US Dollar dominance aaj itni nahi hoti.",
+    conspiracy: "Kuch economists kehte hain Bretton Woods deliberately design kiya gaya tha taaki US permanently dominant rahe — 'Dollar Hegemony' ka janamdin.",
+    globalImpact: "Post-war reconstruction possible hua. Europe rebuilt hua. Japan rebuilt hua. Developing countries ko capital mila. Modern globalization ka foundation yahan rakha gaya.",
+    marketImpact: { stocks: "Stability aai — markets thoda predictable hue", commodities: "Dollar-denominated trade shuru", interestRates: "Fixed exchange rates ne stability di", currency: "Dollar = world reserve currency" },
+    solutions: ["IMF — balance of payments support", "World Bank — development loans", "Fixed exchange rate system", "Capital controls allowed"],
+    couldHavePrevented: "Triffin Dilemma — system mein inherent flaw tha jo eventually 1971 mein Nixon Shock le aya.",
+    learnings: ["Global cooperation financial stability laata hai", "Reserve currency hona sword hai — dono taraf se", "Institutions (IMF, World Bank) ka design future ke liye bahut important hai"],
+    flashcards: [
+      { q: "Bretton Woods kab hua?", a: "1944, New Hampshire, USA" },
+      { q: "IMF ka kaam kya hai?", a: "Financially distressed countries ko short-term balance of payments support" },
+      { q: "Nixon Shock kya tha?", a: "1971 mein Nixon ne dollar-gold link tod diya" },
+      { q: "Reserve Currency kya hoti hai?", a: "Jo currency international trade aur reserves mein sabse zyada use hoti hai" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "Bretton Woods system ne post-WWII global economic order ko kaise shape kiya? IMF aur World Bank ki bhumika." },
+      { type: "MBA", q: "Triffin Dilemma kya hai aur yeh Bretton Woods system ke eventual collapse se kaise connected hai?" },
+      { type: "CFA", q: "How does the reserve currency status of the US Dollar affect global monetary policy?" }
+    ],
+    meme: `1944 meeting:
+44 countries: 'Bhai financial system kaise fix karein?'
+America: 'Mere dollar ko reserve currency banao'
+44 countries: '...theek hai'
+Keynes (UK): '😤 Main toh Bancor chahta tha'
+America: 'Noted. No.'
+
+And thus dollar supremacy was born 👑`,
+    expertQuotes: ['"The dollar is our currency, but it\'s your problem." — John Connally, US Treasury Secretary (to Europe, 1971)', '"Bretton Woods created the most successful international monetary system in history — and its demise was built into its design." — Barry Eichengreen']
+  },
+  {
+    id: 5, year: 1973, title: "Oil Crisis (OPEC Embargo)", emoji: "🛢️",
+    category: "Trade Wars & Sanctions", tags: ["oil", "OPEC", "stagflation", "Middle East"],
+    difficulty: "Intermediate", region: "Global",
+    short: "Arab countries ne oil supply rok di — duniya ki economy stagflation mein ghus gayi. Pehli baar sabne samjha oil kitna powerful hai.",
+    headline: '"ARABS CUT OIL PRODUCTION — FUEL CRISIS HITS WEST" — Washington Post, October 1973',
+    story: `October 1973. Israel aur Arab countries ke beech Yom Kippur War shuru hua. America ne Israel ko support diya.
+
+Jawaab mein OPEC (Arab oil-producing countries) ne America aur Western allies pe oil embargo laga diya — export band.
+
+Oil price $3 se $12 per barrel ho gayi — 4 guna, sirf weeks mein. America mein petrol pumps pe queues lagi. Alternate days pe hi pumping hoti thi (odd/even license plate system).
+
+Lekin yeh sirf oil nahi tha. Economy mein ek nayi bimari aayi — STAGFLATION. High inflation + high unemployment + low growth — yeh combination pehle impossible maana jaata tha.
+
+Phillips Curve — jo kehta tha inflation aur unemployment inverse hote hain — yahan fail ho gaya. Economics ki books rewrite karni padi.`,
+    concepts: ["Stagflation", "Supply Shock", "OPEC", "Phillips Curve", "Petrodollar", "Inflation"],
+    eli5: "Socho school ki canteen ne suddenly sab kuch expensive kar diya — 10 rupaye ki chai 40 ki ho gayi. Lekin tumhare pocket money mein increase nahi hua. Bas aise hi samjho oil crisis ko.",
+    hotTakes: ["OPEC ne prove kiya ki developing countries bhi superpowers ko force kar sakti hain", "Yeh crisis renewable energy research ki shuruat thi", "Nixon ki Middle East policy directly is crisis ke liye responsible thi"],
+    whatIf: "Agar 1973 mein hi renewable energy mein seriously invest kiya hota, toh 2023 mein energy crisis shayad nahi hoti.",
+    conspiracy: "Kuch analysts kehte hain Saudi Arabia aur US ki secret deal thi — Saudis oil dollars mein rakhenge aur US bonds khareedenge (Petrodollar system) — yeh crisis is deal ko formalize karne ka tarika tha.",
+    globalImpact: "Puri Western economy slowdown. Japan — jo 100% oil import karta tha — bahut hurt hua. Third World countries ke liye import bills sky-high. Global recession.",
+    marketImpact: { stocks: "Dow Jones 45% crash (1973-74)", commodities: "Oil 4x, food prices up", interestRates: "Fed rates badhai inflation rokne ke liye", currency: "Dollar weak, petrodollar system begin" },
+    solutions: ["Strategic Petroleum Reserve banaya", "Fuel efficiency standards (CAFE standards)", "Daylight saving time extend kiya", "55 mph speed limit nationwide", "Nuclear aur alternative energy research"],
+    couldHavePrevented: "Energy diversification aur less dependence on Middle East oil.",
+    learnings: ["Energy security = national security", "Supply shocks existing economic models ko tod dete hain", "Geopolitics aur economics sirf books mein alag hain — reality mein ek hi hain"],
+    flashcards: [
+      { q: "1973 Oil Crisis ka trigger kya tha?", a: "Yom Kippur War mein US ka Israel support — Arab OPEC nations ka embargo" },
+      { q: "Stagflation kya hai?", a: "High inflation + High unemployment + Low growth — teeno ek saath" },
+      { q: "Phillips Curve kya kehta tha?", a: "Inflation aur unemployment ka inverse relationship — 1973 mein yeh fail hua" },
+      { q: "Petrodollar kya hai?", a: "Oil ki international trading US dollars mein hona — dollar ki demand guaranteed karti hai" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "1973 Oil Crisis ne global geopolitical order ko kaise change kiya? OPEC ki role explain karo." },
+      { type: "MBA", q: "Stagflation kyun traditional Keynesian economics ke liye challenge tha? Supply-side economics kaise jawaab deta hai?" },
+      { type: "CFA", q: "How did the 1973 oil shock affect equity and bond markets, and what were the policy responses?" }
+    ],
+    meme: `America 1973:
+'Hum superpower hain, koi humara kuch nahi bigad sakta' 💪
+OPEC: *oil supply band karta hai*
+America: 😰
+Petrol pump: 'Sirf odd number wali gaadiyaan aaj'
+America: 'Theek hai, theek hai, hum baat karte hain' 🛢️📉`,
+    expertQuotes: ['"The 1973 oil embargo changed everything — it proved that economic weapons can be more powerful than military ones." — Henry Kissinger', '"Stagflation shattered the intellectual consensus of post-war economics." — Paul Volcker']
+  },
+  {
+    id: 6, year: 1997, title: "Asian Financial Crisis", emoji: "🌏",
+    category: "Banking & Financial Crises", tags: ["Asia", "currency", "IMF", "contagion"],
+    difficulty: "Intermediate", region: "Asia",
+    short: "Thailand se shuru hua, poori Asia ki currencies collapse ho gayi — IMF ne bailout diya strict conditions ke saath.",
+    headline: '"ASIAN TIGERS MAULED — CURRENCIES FREEFALL" — Financial Times, July 1997',
+    story: `1990s mein Thailand, Indonesia, Malaysia, South Korea — sab 'Asian Tigers' the. GDP growth 8-10% hoti thi. Foreign investors pagal the invest karne ko.
+
+Lekin problem thi — in deshon ki currencies US Dollar se pegged (fix) thi. Foreign investment aa raha tha, banks usse local currency mein convert karke risky real estate mein laga rahe the.
+
+July 2, 1997 — Thailand ki government ke paas dollar reserves khatam ho gaye. Baht (Thai currency) defend nahi kar sake. Baht crash hua. Contagion — yeh fear phail gaya Malaysia, Indonesia, South Korea tak.
+
+Ringgit, Rupiah, Won sab crash ho gaye. Indonesia mein riots hue. Mahathir (Malaysian PM) ne George Soros ko villain bataya. IMF ne bailout diya — $40 billion+ — lekin strict austerity conditions ke saath jo logon ko aur hurt kiya.
+
+South Korea ki economy almost collapse ho gayi thi. Koreans ne apna gold donate kiya desh bachane ke liye — literally.`,
+    concepts: ["Currency Peg", "Contagion Effect", "Current Account Deficit", "Moral Hazard", "IMF Conditionality", "Speculative Attack"],
+    eli5: "Socho tumhare dost ne promise kiya ki uski 10 marble = tumhari 1 marble hamesha. Fir uske paas marbles khatam ho gayi defend karne ke liye. Uski marble ki value gir gayi — aur tumhare saare neighbours ke saath bhi yahi hua.",
+    hotTakes: ["IMF ki austerity conditions ne crisis aur badhi — Paul Krugman", "Mahathir ne capital controls lagaye jo IMF ne forbid kiye — Malaysia fastest recovery tha", "George Soros ne Thai Baht pe speculative attack kiya — hero ya villain?"],
+    whatIf: "Agar Asian countries ne earlier flexible exchange rates adopt ki hoti, toh speculative attack itna devastating nahi hota.",
+    conspiracy: "Kuch economists kehte hain IMF ki policies deliberately weak karne ke liye thi taaki Western companies Asian assets cheap mein khareed sakein — 'Economic Colonialism.'",
+    globalImpact: "Russia 1998 crisis ko fuel kiya. Brazil bhi affected. Global growth slowdown. US mein Long-Term Capital Management (LTCM) crisis follow ki.",
+    marketImpact: { stocks: "Thai SET -75%, Korean KOSPI -70%", commodities: "Oil demand fell, prices dropped", interestRates: "Asian countries ne rates badhai currency defend karne", currency: "Thai Baht -50%, Indonesian Rupiah -80%" },
+    solutions: ["IMF bailouts ($40B+)", "Capital controls (Malaysia)", "Currency floated (Thailand)", "Debt restructuring", "Bank recapitalization"],
+    couldHavePrevented: "Better banking regulation, flexible exchange rates, less foreign currency debt, stronger forex reserves.",
+    learnings: ["Currency peg ek trap ho sakta hai", "Contagion real hai — ek desh girta hai toh neighbors bhi", "IMF ki 'one-size-fits-all' policy harmful ho sakti hai", "Foreign reserves bahut zaruri hain"],
+    flashcards: [
+      { q: "Asian Crisis kahan se shuru hua?", a: "Thailand — Baht collapse, July 1997" },
+      { q: "Contagion Effect kya hai?", a: "Ek desh ki crisis doosre deshon mein phailna — like disease" },
+      { q: "Currency Peg kya hai?", a: "Apni currency ko dusri currency se fixed rate pe bandh rakhna" },
+      { q: "Malaysia ne kya alag kiya?", a: "Capital controls lagaye — IMF ki advice ke against — faster recovery ki" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "1997 Asian Financial Crisis ne IMF ke role aur conditionality ko kaise challenge kiya?" },
+      { type: "MBA", q: "Currency peg ka moral hazard kaise create karta hai? Asian crisis ke examples ke saath explain karo." },
+      { type: "CFA", q: "How do speculative attacks on currency pegs work, and what were the mechanics in the 1997 Asian crisis?" }
+    ],
+    meme: `Asian Tigers 1996:
+'Hum toh tiger hain, economy boom kar rahi hai! 🐯📈'
+
+George Soros: *bets against Thai Baht*
+
+Thailand: 💸 gone
+Malaysia: 💸 gone
+Indonesia: 💸 gone
+
+IMF: 'Beta, le lo paise. Par kuch conditions hain...'
+Korea: 'Bhai logo ne apna GOLD de diya desh ke liye' 🥺🇰🇷`,
+    expertQuotes: ['"The IMF\'s handling of the Asian crisis was a case study in how not to respond to a financial crisis." — Joseph Stiglitz (ex-World Bank Chief Economist)', '"Malaysia proved that the IMF\'s conventional wisdom was wrong." — Paul Krugman']
+  },
+  {
+    id: 7, year: 2000, title: "Dot-com Bubble", emoji: "💻",
+    category: "Stock Market Crashes", tags: ["tech", "internet", "NASDAQ", "valuation"],
+    difficulty: "Beginner", region: "USA/Global",
+    short: "Internet companies ki valuations paagal ho gayi bina kisi profit ke. NASDAQ 78% crash hua. Silicon Valley ki neend ud gayi.",
+    headline: '"DOT-COM DREAM TURNS NIGHTMARE — NASDAQ IN FREEFALL" — Wall Street Journal, April 2000',
+    story: `1990s mein internet aaya. Sab log samjhe — yeh duniya badal dega. Jo bhi company mein '.com' lagao, log paisa lagane lage.
+
+Pets.com ne IPO kiya — kabhi profit nahi kiya, valuation $300 million. Webvan — online grocery, massive losses, $1 billion+ raised. Boo.com — fashion website, $135 million spend kiya launch pe, 18 mahine mein bankrupt.
+
+VC money aa raha tha, IPOs ho rahe the, aur koi profitability nahi pooch raha tha. Burn rate (kitna paisa kharach ho raha hai) ek badge of honor tha.
+
+Phir March 2000 mein sell-off shuru hua. NASDAQ 5000 se 1100 pe aa gaya — 78% crash. $5 trillion wealth vanish. Hazaron companies bankrupt. Lakhs layoffs.
+
+Lekin Amazon, Google (2004 IPO), Apple — yeh sab is crash ke baad bache aur dominant bane. Real innovation survive karta hai.`,
+    concepts: ["Price-to-Earnings Ratio", "Burn Rate", "Venture Capital", "IPO", "Irrational Exuberance", "Network Effects"],
+    eli5: "Socho koi dost khole dukan aur kaho 'ye dukan bahut badi hogi ek din' — tum advance mein unhe lakhs de do bina yeh soche ki woh kuch bech bhi rahe hain ya nahi.",
+    hotTakes: ["Alan Greenspan ne 1996 mein 'Irrational Exuberance' warn kiya tha — kisi ne nahi suna", "Dot-com bubble ne actually internet infrastructure build kiya — fiber cables, servers — jo aaj bhi use ho raha hai", "Amazon 1999 mein $100 thi, crash ke baad $6 ho gayi — aaj? $180+ (adjusted)"],
+    whatIf: "Agar VCs ne profitability require ki hoti IPO se pehle, toh crash itna bura nahi hota — aur genuinely good companies survive karti.",
+    conspiracy: "Wall Street banks ne knowing overvalued companies IPO kiye — unhe underwriting fees milti thi — retail investors ko bagel mila.",
+    globalImpact: "Telecom companies tabah huyi — massive debt. 9/11 ne recovery aur delay ki. Global tech slowdown. India ka IT sector bhi affected.",
+    marketImpact: { stocks: "NASDAQ -78% (2000-2002)", commodities: "Minimal direct impact", interestRates: "Fed cut rates to 1% to stimulate", currency: "Dollar weakened" },
+    solutions: ["Fed ne rates cut kiye", "Sarbanes-Oxley Act — corporate governance improve kiya", "Consolidation — surviving companies acquired failing ones", "Real business models pe focus wapas aaya"],
+    couldHavePrevented: "Better due diligence, profitability requirements for IPOs, analyst independence.",
+    learnings: ["Price aur value alag cheezein hain", "Technology ka hona profitable hone ki guarantee nahi", "Irrational exuberance eventually corrects — painfully", "Real innovation survives bubbles"],
+    flashcards: [
+      { q: "NASDAQ peak kab tha?", a: "March 2000 — 5,048" },
+      { q: "Burn Rate kya hai?", a: "Kitni tezi se company apna cash spend kar rahi hai" },
+      { q: "'Irrational Exuberance' kisne kaha?", a: "Alan Greenspan, Fed Chairman, 1996 mein" },
+      { q: "Sarbanes-Oxley kya hai?", a: "2002 ka law — corporate accounting aur governance improve karne ke liye" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "Dot-com bubble ne US aur global economy ko kaise affect kiya? Government response kya tha?" },
+      { type: "MBA", q: "Dot-com era ki valuations rational nahi thi — phir bhi investors kyun khareedna jaari rakha? Behavioral finance se explain karo." },
+      { type: "CFA", q: "How should an analyst value a growth company with no current profits? What lessons does the dot-com era teach?" }
+    ],
+    meme: `1999 VC Meeting:
+Founder: 'Hum pets ka khaana online bechenge'
+VC: 'Profitable hai?'
+Founder: 'Nahi, but INTERNET hai!' 🌐
+VC: '$50 million lo bhai 🤑'
+
+2001:
+Pets.com: 💀
+VC: 😢
+Retail Investors: 😭
+Alan Greenspan: 'Maine bola tha 1996 mein...' 🤷`,
+    expertQuotes: ['"The Internet changes everything except human nature." — Unknown', '"Markets can remain irrational longer than you can remain solvent." — John Maynard Keynes']
+  },
+  {
+    id: 8, year: 2008, title: "Global Financial Crisis", emoji: "🏦",
+    category: "Banking & Financial Crises", tags: ["subprime", "mortgage", "Lehman", "CDO", "bailout"],
+    difficulty: "Advanced", region: "Global",
+    short: "Subprime mortgages, CDOs, aur leverage ne ek system banaya jo collapse hone ke liye hi bana tha. Lehman gaya, duniya hil gayi.",
+    headline: '"LEHMAN BROTHERS FILES FOR BANKRUPTCY — LARGEST IN US HISTORY" — NYT, Sept 15, 2008',
+    story: `Yeh samajhna zaroori hai step by step:
+
+Step 1 — Subprime Mortgages: Banks ne unhe bhi ghar loan diya jo afford nahi kar sakte the. Kyun? Kyunki unhone woh loan turant bech diya investors ko.
+
+Step 2 — CDOs: Hazaron aisi mortgages bundle ki gayi — Collateralized Debt Obligations. Rating agencies ne AAA rating di (safe!). Lekin andar sab toxic tha.
+
+Step 3 — Leverage: Banks ne in CDOs pe 30:1 leverage liya — matlab $1 apna, $30 udhaar. Agar value 3% bhi gire — bankrupt.
+
+Step 4 — Housing Market Peaks (2006-07): Prices girne lagi. Subprime borrowers default karne lage. CDOs worthless ho gaye.
+
+Step 5 — September 2008: Lehman Brothers — $639 billion assets — bankrupt ho gaya. AIG ko $85 billion bailout. Merrill Lynch ne Bank of America se emergency merger ki.
+
+Credit markets freeze ho gaye. Banks ek dusre ko bhi trust nahi karte the. Global recession.`,
+    concepts: ["CDO (Collateralized Debt Obligation)", "Credit Default Swap", "Subprime Mortgage", "Moral Hazard", "Too Big to Fail", "Quantitative Easing", "Leverage"],
+    eli5: "Bank ne unhe bhi loan diya jo clearly nahi de sakte the. Phir us loan ko chupa ke doosron ko bech diya 'safe investment' bolke. Jab sach pata chala — sab ek saath toot gaya. Jaise ek rotten apple ki wajah se pure box ke seb sadh gaye.",
+    hotTakes: ["Rating agencies (Moody's, S&P) directly complicit the — toxic assets ko AAA diya", "Government ne banks ko bailout diya — bankers ka bonus bhi gaya, losses taxpayers ki", "Iceland ne banks nahi bachai — aur sabse fast recover kiya. Coincidence?"],
+    whatIf: "Agar Lehman ko bhi bailout milta (Bear Stearns ki tarah), toh shayad systemic freeze nahi hota. Ya phir aur bura hota — debate abhi bhi hai.",
+    conspiracy: "Goldman Sachs ne CDOs bechte bechte unke khilaf bets (short positions) li — officially legal, morally questionable. SEC ne $550 million settlement liya.",
+    globalImpact: "Iceland bankrupt. Greece crisis shuru. Ireland, Spain, Portugal — sab struggle kiye. India mein IT sector hit. China ne $586 billion stimulus diya.",
+    marketImpact: { stocks: "S&P 500 -57% (2007-2009)", commodities: "Oil $147 se $32 barrel", interestRates: "Fed rates 0-0.25% — near zero for years", currency: "Dollar initially weakened, then safe haven demand" },
+    solutions: ["TARP — $700B bank bailout", "Quantitative Easing (QE) 1, 2, 3", "Dodd-Frank Act — financial regulation", "Fannie/Freddie Mac nationalized", "Auto industry bailout"],
+    couldHavePrevented: "Better mortgage underwriting, CDO transparency, leverage limits, rating agency reform.",
+    learnings: ["Complex financial instruments can hide systemic risk", "'Too Big to Fail' is a policy failure", "Incentives matter — if banks can sell bad loans, they'll make them", "Global financial system is deeply interconnected"],
+    flashcards: [
+      { q: "CDO kya hai?", a: "Collateralized Debt Obligation — mortgages bundle karke bana instrument" },
+      { q: "Lehman Brothers kab bankrupt hua?", a: "September 15, 2008" },
+      { q: "QE (Quantitative Easing) kya hai?", a: "Central bank securities khareedta hai — money supply badhata hai" },
+      { q: "Dodd-Frank Act kya tha?", a: "2010 ka US financial regulation law — 2008 crisis ke baad" },
+      { q: "'Too Big to Fail' kya hai?", a: "Bank itna bada ki usse bankrupt hone dena poori economy ke liye catastrophic ho" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "2008 Global Financial Crisis ke causes aur India pe impact explain karo." },
+      { type: "MBA", q: "Moral hazard problem ko 2008 crisis ke context mein explain karo — bailouts ne future behavior kaise affect kiya?" },
+      { type: "CFA", q: "Explain the mechanics of CDOs and Credit Default Swaps, and how they amplified the 2008 financial crisis." },
+      { type: "CA", q: "Dodd-Frank Act ke key provisions aur unka financial reporting pe impact explain karo." }
+    ],
+    meme: `2006:
+Bank: 'Beta, ghar le lo, paisa baad mein dena' 🏠
+Borrower: 'Main afford nahi kar sakta...'
+Bank: 'Problem nahi, hum yeh loan CDO mein package karke bech denge'
+Rating Agency: 'AAA! Safe hai!' ⭐⭐⭐
+Global Investor: '🤑 Buy!'
+
+2008:
+Everyone: 💀💀💀
+Government: 'Taxpayers, please hold...' 💸`,
+    expertQuotes: ['"The financial crisis was not a natural disaster — it was a man-made catastrophe." — Phil Angelides, Financial Crisis Inquiry Commission', '"We have learned nothing from 2008." — Nassim Nicholas Taleb, 2018']
+  },
+  {
+    id: 9, year: 2010, title: "European Debt Crisis (PIIGS)", emoji: "🇪🇺",
+    category: "Economic Recessions & Depressions", tags: ["Greece", "Euro", "austerity", "sovereign debt"],
+    difficulty: "Intermediate", region: "Europe",
+    short: "Greece, Portugal, Ireland, Italy, Spain — sab sovereign debt crisis mein gir gaye. Euro zone ek haath se toot raha tha.",
+    headline: '"GREECE ON BRINK OF DEFAULT — EURO\'S FUTURE IN DOUBT" — Guardian, May 2010',
+    story: `Euro zone ka idea tha ki sab ek currency share karein — economic integration. Lekin problem tha: ek currency, lekin alag alag government spending.
+
+Greece ne saalon se zyada borrow kiya, wrong statistics report kiye EU ko. 2008 crisis ke baad jab sach aaya — government debt GDP ka 125% se zyada. Bond markets ne interest rates badha di. Greece borrow nahi kar sakta tha affordable rates pe.
+
+IMF + EU + ECB ne 'Troika' bana ke bailout diya — €110 billion. Conditions? Harsh austerity — salary cuts, pension cuts, tax hikes. Greek log sadkon pe aaye. Riots hue.
+
+Phir Ireland, Portugal, Spain, Italy — ek ek karke sab struggle karne lage. Mario Draghi (ECB) ne July 2012 mein kaha: "Whatever it takes to save the Euro." Bas yeh sentence kaafi tha — markets thodi gayi.
+
+Greece ne teen bailouts liye. 2015 mein 'Grexit' (Greece leaving Euro) almost ho gaya — nahi hua ultimately.`,
+    concepts: ["Sovereign Debt", "Austerity", "Bond Yield Spread", "Monetary Union", "Fiscal Policy", "ECB", "Troika"],
+    eli5: "Socho 5 dost ek hi credit card share karte hain. Ek ne bahut zyada spend kiya. Ab sab ke liye card block ho gaya kyunki bank isko ek hi account maanta hai.",
+    hotTakes: ["Austerity ne depression ko aur badha diya — Paul Krugman ka argument", "Greece ko kabhi Euro nahi join karna chahiye tha — economies itni different thi", "Germany ne bahut faayda uthaya Euro se — phir bhi conditions impose kiye"],
+    whatIf: "Agar Eurozone mein fiscal union bhi hota (common budget), toh yeh crisis aati hi nahi.",
+    conspiracy: "Kuch economists kehte hain Germany aur France ke banks ko bachane ke liye Greece ko bailout diya gaya — Greek taxpayers ki cost pe.",
+    globalImpact: "Euro ke existential threat se global markets hile. Emerging markets bhi affected. India ke exports hit.",
+    marketImpact: { stocks: "European stocks -50%", commodities: "Gold safe haven demand spike", interestRates: "Greek bonds 35%+ yield, German bonds negative", currency: "Euro fell against dollar" },
+    solutions: ["ECB OMT program (Outright Monetary Transactions)", "ESM (European Stability Mechanism) — bailout fund", "Austerity + structural reforms", "'Whatever it takes' — Draghi moment"],
+    couldHavePrevented: "Fiscal union alongside monetary union, better enforcement of budget rules, honest statistics.",
+    learnings: ["Monetary union without fiscal union is unstable", "Austerity in recession can deepen it", "Bond markets are powerful — they can bring down governments", "Political will is crucial in financial crises"],
+    flashcards: [
+      { q: "PIIGS kya hai?", a: "Portugal, Ireland, Italy, Greece, Spain — Eurozone debt crisis countries" },
+      { q: "Austerity kya hai?", a: "Government spending cut karke, taxes badhaake deficit reduce karna" },
+      { q: "Draghi ka famous statement?", a: "'Whatever it takes to save the Euro' — July 2012" },
+      { q: "Troika kya tha?", a: "IMF + EU + ECB — Greece bailout conditions decide karne wale" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "European Debt Crisis ne EU ke fiscal aur monetary architecture ko kaise expose kiya?" },
+      { type: "MBA", q: "Austerity vs stimulus debate ko European Debt Crisis ke context mein evaluate karo." },
+      { type: "CFA", q: "How do sovereign bond yield spreads reflect market perception of default risk? Greek crisis example." }
+    ],
+    meme: `Greece: 'Bhai hum Euro join karna chahte hain'
+EU: 'Budget sahi rakhna padega'
+Greece: 'Haan haan, bilkul' 🤞
+*2004-2009*
+Greece: 🎉💸🎉💸🎉
+*2010*
+EU: 'Budget kahan hai?'
+Greece: '...about that...'
+IMF: 'Beta bailout lo, par austerity lagao'
+Greece: 😡🔥
+Draghi: 'Whatever it takes' 💪
+Markets: 'Oh okay, thik hai' 📈`,
+    expertQuotes: ['"Whatever it takes." — Mario Draghi, ECB President, 2012 (2 words that saved the Euro)', '"The euro crisis is above all a political crisis of European integration." — Wolfgang Streeck']
+  },
+  {
+    id: 10, year: 2020, title: "COVID-19 Economic Shock", emoji: "🦠",
+    category: "Economic Recessions & Depressions", tags: ["pandemic", "stimulus", "inflation", "supply chain"],
+    difficulty: "Beginner", region: "Global",
+    short: "Duniya ek hafte mein ruk gayi. Governments ne unprecedented stimulus chapa. Phir inflation aai jo 40 saal mein nahi dekhi thi.",
+    headline: '"GLOBAL ECONOMY IN FREEFALL — WORST QUARTER SINCE GREAT DEPRESSION" — FT, April 2020',
+    story: `March 2020. Lockdowns. Duniya ruk gayi.
+
+US GDP Q2 2020 mein -32% annualized — Great Depression ke baad sabse bura. 20 million jobs ek mahine mein gaye America mein.
+
+Lekin is baar governments aur central banks FAST move kiye — 2008 ka lesson yaad tha.
+
+US ne $2.2 trillion CARES Act paas kiya. $1200 direct checks ghar ghar. Fed ne rates 0% kiye. Unlimited QE. PPP loans businesses ko. Globally $20 trillion+ stimulus.
+
+India mein Atmanirbhar Bharat package. RBI ne repo rate cut kiya, moratoriums diye.
+
+Phir... jab lockdowns khule, demand wapas aayi — supply chain ready nahi thi. Chips nahi the cars ke liye. Ships port pe atki thi. Inflation 8-9% ho gayi (US mein 40 saal mein nahi dekhi).
+
+Fed ne 2022 mein rates fastest pace pe badhai 1980s ke baad. Duniya abhi bhi aftermath mein hai.`,
+    concepts: ["Fiscal Stimulus", "Monetary Policy", "Supply Chain", "Inflation", "QE (Quantitative Easing)", "K-shaped Recovery"],
+    eli5: "Socho sara school suddenly band ho gaya. Papa ne bohot saari icecream ghar pe mangwayi mood theek karne ke liye. Jab school khula — icecream ki dukan ke paas itni demand thi ki price 3x ho gayi.",
+    hotTakes: ["Stimulus zaroori tha — lekin $20 trillion stimulus bhi zyada tha, inflation ki wajah bana", "K-shaped recovery — rich richer hue, poor poorer — stocks boomed, real wages fell", "India ki economy surprisingly resilient nikli post-COVID"],
+    whatIf: "Agar stimulus targeted hota (sirf affected sectors) aur broader nahi, toh inflation itni nahi hoti.",
+    conspiracy: "Kuch log kehte hain Big Pharma aur governments ne COVID crisis ko use kiya control badhaane ke liye — economic policies permanently shifted.",
+    globalImpact: "Globalization pe sawaal. Supply chain reshoring. US-China decoupling accelerated. Tourism countries devastated. Pharmaceutical countries gained.",
+    marketImpact: { stocks: "S&P crashed -34% March 2020, then recovered 100%+", commodities: "Oil NEGATIVE price April 2020 (WTI -$37)", interestRates: "0% globally, then fastest hike in 40 years", currency: "Dollar initial spike, then weak, then strong again" },
+    solutions: ["Massive fiscal stimulus globally", "Vaccine development (Operation Warp Speed)", "Central bank unlimited QE", "Debt moratoriums", "Supply chain diversification post-COVID"],
+    couldHavePrevented: "Better pandemic preparedness, earlier global coordination, supply chain resilience investment.",
+    learnings: ["Black Swan events real hain aur unpredictable", "Speed of policy response matters", "Stimulus ke side effects (inflation) bhi equally painful ho sakte hain", "Supply chain concentration = systemic risk"],
+    flashcards: [
+      { q: "COVID mein oil price kab negative hua?", a: "April 2020 — WTI crude -$37 per barrel" },
+      { q: "K-shaped recovery kya hai?", a: "Rich faster recover kiye, poor slower/not at all — V aur L combined" },
+      { q: "US CARES Act kitna bada tha?", a: "$2.2 trillion — largest stimulus in US history at that time" },
+      { q: "2022 mein Fed ne rates itni tezi se kyun badhai?", a: "Post-COVID inflation 8-9% control karne ke liye" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "COVID-19 economic shock ne India ki economy ko kaise affect kiya aur government response kya tha?" },
+      { type: "MBA", q: "K-shaped recovery kya hai? COVID recovery mein inequality kaise badhi?" },
+      { type: "CFA", q: "How did unprecedented monetary and fiscal stimulus during COVID-19 contribute to the 2021-2023 inflation surge?" }
+    ],
+    meme: `March 2020:
+Economy: 📈📈📈
+Covid: 'Hello' 👋🦠
+Economy: 📉📉📉
+Government: 'Stimulus! Stimulus! Stimulus!' 💸💸💸
+Economy: 'Wait... I'm back?' 📈
+2022:
+Inflation: 'Hi guys, I'm here' 😈
+Everyone: 😱
+Fed: 'Rate hike time!' 🔨
+Mortgage holders: 😭`,
+    expertQuotes: ['"The COVID-19 recession was the sharpest, most synchronized global downturn in recorded history." — IMF', '"We are not going to run out of ammunition." — Jerome Powell, Fed Chair, March 2020']
+  },
+  {
+    id: 11, year: 1992, title: "Black Wednesday — Soros Breaks the Bank of England", emoji: "💷",
+    category: "Currency Collapses & Hyperinflation", tags: ["UK", "pound", "speculative attack", "ERM"],
+    difficulty: "Advanced", region: "Europe",
+    short: "George Soros ne akele £1 billion se zyada kamaya ek din mein — aur Bank of England ko force kiya pound devalue karne ke liye.",
+    headline: '"BRITAIN HUMILIATED — POUND CRASHES OUT OF ERM" — Daily Telegraph, Sept 17, 1992',
+    story: `UK ne 1990 mein ERM (Exchange Rate Mechanism) join kiya — pound ko German Mark se pegged rakhna tha. Lekin German reunification ke baad Germany ne rates badhai — UK ko bhi follow karna pada chahe economy weak thi.
+
+Soros aur uski Quantum Fund ne dekha yeh unsustainable hai. £10 billion+ ka short position build kiya pound ke khilaf.
+
+September 16, 1992 — Bank of England ne 5% se 10% phir 15% rates karke defend karne ki koshish ki. Phir bhi selling pressure zyada tha. Soros ke saath aur bhi hedge funds pile on ho gaye.
+
+Shaam ko UK ne haath uthaaya — ERM chhod diya. Pound crash hua 15%+. UK Treasury ko £3.3 billion ka loss.
+
+Soros ne personally $1 billion+ kamaya ek din mein.
+
+Lekin twist yeh hai — pound ki devaluation ke baad UK economy actually faster recover ki! Interest rates gir sake. Export competitive ho gaye.`,
+    concepts: ["Currency Peg Defense", "Short Selling", "Speculative Attack", "Interest Rate Defense", "ERM"],
+    eli5: "Socho school mein rule hai ki 1 rupee = 2 candies. Soros ne dekha school ke paas candies khatam hone wali hain. Usne bahut saare candies ikatthe kar liye change karne ke liye — school haara.",
+    hotTakes: ["Soros ne technically kuch illegal nahi kiya", "UK ke ERM mein rehna actually worse hota", "Yeh prove kiya ki private capital government se zyada powerful ho sakta hai"],
+    whatIf: "Agar UK ne ERM kabhi join na kiya hota, Black Wednesday hota hi nahi.",
+    conspiracy: "Kuch kehte hain German Bundesbank ne deliberately pound ke against comments diye taaki UK ERM chhode — competition tha.",
+    globalImpact: "UK ne interest rates cut kiye — boom followed. Italy bhi ERM chhoda. Euro project ka timeline affect hua.",
+    marketImpact: { stocks: "FTSE rose after exit (relief)", commodities: "Gold up", interestRates: "UK rates 15% pe briefly, then crashed", currency: "Pound -15% vs Mark" },
+    solutions: ["ERM exit", "Interest rate cuts", "Floating pound", "Economic recovery followed surprisingly quickly"],
+    couldHavePrevented: "Joining ERM at sustainable rate. Or not joining at all.",
+    learnings: ["Currency pegs can be attacked if fundamentals weak", "Sometimes losing the battle wins the war (UK recovered)", "One trader CAN break a central bank"],
+    flashcards: [
+      { q: "Black Wednesday kab tha?", a: "September 16, 1992" },
+      { q: "Soros ne kitna kamaya?", a: "$1 billion+ in one day" },
+      { q: "ERM kya tha?", a: "Exchange Rate Mechanism — European currencies ko DM se link karta tha" },
+      { q: "UK ke ERM exit ke baad kya hua?", a: "Economy actually better ho gayi — rates gir sake" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "Black Wednesday ne UK ki European integration ki trajectory kaise change ki?" },
+      { type: "CFA", q: "What are the mechanics of a speculative attack on a currency peg? Use the 1992 sterling crisis as an example." }
+    ],
+    meme: `Bank of England: 'Pound defend kar lenge, rates 15% karte hain' 💪
+Soros: *keeps selling pounds*
+Bank: 'Okay 15%...'
+Soros: *more selling*
+Bank: 'We give up' 🏳️
+Soros: '$1 BILLION PROFIT in one day' 🤑
+UK Economy (later): 'Actually... we're doing better now' 😅`,
+    expertQuotes: ['"I\'m only rich because I know when I\'m wrong." — George Soros', '"Sterling\'s exit from the ERM was the best thing that happened to the British economy in the 1990s." — Kenneth Clarke, UK Chancellor']
+  },
+  {
+    id: 12, year: 1998, title: "LTCM Collapse — When Geniuses Failed", emoji: "🧮",
+    category: "Rare & Hidden Economic Events", tags: ["hedge fund", "leverage", "Russia", "Nobel Prize"],
+    difficulty: "Advanced", region: "USA/Global",
+    short: "Do Nobel Prize winners, Wall Street legends — phir bhi ₹100 trillion+ positions crash ho gayi. Fed ko bailout organize karna pada.",
+    headline: '"LONG-TERM CAPITAL MANAGEMENT RESCUED — SYSTEMIC RISK FEARED" — WSJ, Sept 1998',
+    story: `Long-Term Capital Management (LTCM) — 1994 mein start hua. Founders? John Meriwether (legendary Salomon Brothers trader), Myron Scholes aur Robert Merton (Nobel Prize winners in Economics).
+
+Inka model tha: mathematical models se market inefficiencies dhundo, leverage karo, arbitrage profit lo. 1994-97 mein 40%+ annual returns.
+
+Phir 1998 mein Russia ne default kiya (government bonds). Markets crazy ho gaye. LTCM ke models ne predict nahi kiya tha yeh 'fat tail' event.
+
+LTCM ke paas $4.7 billion equity tha, lekin $125 billion debt — 25:1 leverage. Ek chhoti si market move aur sab khatam.
+
+Fed ne 14 major banks ko saath laya — $3.6 billion bailout. Tabhi pata chala LTCM ke $1.25 TRILLION notional value positions the. Agar collapse hota — global financial system hilti.
+
+Dono Nobel laureates professionally ruined. Firm 2000 mein wind down hua.`,
+    concepts: ["Hedge Fund", "Leverage", "Fat Tail Risk", "Arbitrage", "Systemic Risk", "Black Swan"],
+    eli5: "Do Nobel Prize winners ne bola 'hum har cheez calculate kar sakte hain.' Unhone 25 rupaye ke liye 625 rupaye ka risk liya. Ek unexpected event aaya — sab khatam.",
+    hotTakes: ["Models fail karte hain jab unhe sabse zyada zarurat hoti hai", "Nobel Prize in Economics ≠ investing genius", "Fed ka bailout organize karna 2008 bailouts ka prototype tha"],
+    whatIf: "Agar leverage limits hote (regulatory), LTCM itna bada position nahi le sakti thi.",
+    conspiracy: "Kuch kehte hain banks ne deliberately LTCM ke positions ke against bet kiya knowing they'd get a bailout-organized fire sale.",
+    globalImpact: "Russian default + LTCM = global credit crunch. Brazil mein currency crisis. Greenspan ne rates cut kiye.",
+    marketImpact: { stocks: "S&P -19% in 1998 (recovered same year)", commodities: "Gold safe haven", interestRates: "Fed cut rates 3 times in fall 1998", currency: "Dollar safe haven demand" },
+    solutions: ["Fed-organized private bailout (not taxpayer money)", "Orderly unwinding of positions", "Regulatory lessons — but not immediately acted upon"],
+    couldHavePrevented: "Leverage limits, position concentration rules, stress testing for 'impossible' scenarios.",
+    learnings: ["Models are only as good as their assumptions", "Leverage amplifies both gains and losses catastrophically", "Systemic risk can come from unexpected places", "Smart people make the biggest mistakes when overconfident"],
+    flashcards: [
+      { q: "LTCM kab collapse hua?", a: "1998" },
+      { q: "LTCM ka leverage ratio kya tha?", a: "25:1 — $4.7B equity vs $125B debt" },
+      { q: "LTCM ke Nobel laureate founders kaun the?", a: "Myron Scholes aur Robert Merton" },
+      { q: "LTCM collapse ka trigger kya tha?", a: "Russia ka 1998 sovereign default" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "LTCM collapse ne systemic financial risk ke baare mein kya lessons diye?" },
+      { type: "CFA", q: "How does excessive leverage create systemic risk? Analyze LTCM's collapse in this context." }
+    ],
+    meme: `LTCM 1997:
+'We have TWO Nobel Prize winners' 🏆🏆
+'Our models are perfect' 📊
+'$125 billion positions at 25:1 leverage' 💪
+
+Russia 1998: *defaults*
+
+Models: 'This... wasn't supposed to happen' 🤔
+
+Fed: 'Boys, hume bailout organize karna padega'
+
+Moral: Nobel Prize + Leverage = Still Possible to Lose Everything 📉`,
+    expertQuotes: ['"LTCM had so many PhDs, it should have been able to predict its own failure." — Michael Lewis, When Genius Failed', '"The models said it was a 10-sigma event. 10-sigma events happen more often than the models predict." — Anonymous LTCM partner']
+  },
+  {
+    id: 13, year: 1923, title: "Weimar Hyperinflation", emoji: "💵",
+    category: "Currency Collapses & Hyperinflation", tags: ["Germany", "hyperinflation", "WWI", "currency", "Hitler"],
+    difficulty: "Intermediate", region: "Europe",
+    short: "Germany mein bread ki keemat ek trillion marks ho gayi. Log wheelbarrow mein cash le jaate the grocery ke liye. Directly Hitler ke rise se connected.",
+    headline: '"GERMAN MARK WORTHLESS — ONE DOLLAR = 4.2 TRILLION MARKS" — NYT, November 1923',
+    story: `WWI ke baad Germany pe Treaty of Versailles ke through massive reparations thopi gayi — $33 billion (aaj ke $500 billion+).
+
+Germany ke paas paisa tha nahi pay karne ke liye. Solution? Printing press chala do.
+
+1921 mein ek dollar = 90 marks. 1922 = 7,000 marks. 1923 ke November mein = 4.2 TRILLION marks.
+
+Log aisi kahaniyaan sunate hain:
+- Coffee ki keemat cup peete peete double ho jaati thi
+- Log cash wheelbarrow mein le jaate the — cash nahi, wheelbarrow chura lo (zyada valuable tha)
+- Ek American tourist ne German hotel, dinner aur drinks sirf ek dollar mein le li
+- Log apna cash jalaate the heating ke liye — coal se sasta tha
+
+Middle class ka savings — lifetimes ki — ek jhatke mein zero. Yeh economic devastation directly Hitler ke rise ka foundation tha. Log desperate the — koi bhi order chahiye tha.`,
+    concepts: ["Hyperinflation", "Money Supply", "Velocity of Money", "Reparations", "Quantity Theory of Money"],
+    eli5: "Socho school mein canteen tokens the. Principal ne bahut saare naye tokens chapa diye. Ab sabke paas bahut tokens — lekin canteen mein utna khana nahi. Toh khane ki price 1 token se 1000 tokens ho gayi.",
+    hotTakes: ["Treaty of Versailles directly responsible tha — John Maynard Keynes ne 1919 mein warn kiya tha", "Hyperinflation ne Nazis ke rise ko enable kiya — economic history politically most consequential event", "Debtors (jo loan le rakhe the) actually benefit kiye — real debt zero ho gayi"],
+    whatIf: "Agar Allied powers ne reasonable reparations rakhi hoti (Keynes ki advice), WWII shayad nahi hoti.",
+    conspiracy: "Kuch historians kehte hain German industrialists deliberately hyperinflation ko allow kiya taaki war debts aur union wages real terms mein khatam ho jayein.",
+    globalImpact: "Hitler ka rise. WWII. 60 million deaths. Modern Germany ka psyche — Bundesbank ki hawkishness (inflation phobia) aaj bhi Weimar se hai.",
+    marketImpact: { stocks: "Stock market rose in nominal terms (everything did)", commodities: "Real goods — gold, food — preserved value", interestRates: "Interest rates meaningless in hyperinflation", currency: "Mark became worthless — Rentenmark replace kiya" },
+    solutions: ["Rentenmark introduced — new currency backed by land", "Dawes Plan — reparations restructured with US loans", "Stresemann's economic reforms", "Currency stabilized by end of 1923"],
+    couldHavePrevented: "Sustainable reparations, not printing money, seeking international help earlier.",
+    learnings: ["Currency credibility takes decades to build, days to destroy", "Hyperinflation destroys middle class savings — fuels political extremism", "Printing money is not free — real cost comes as inflation", "Economic policy has political consequences far beyond economics"],
+    flashcards: [
+      { q: "Weimar hyperinflation peak kab tha?", a: "November 1923 — 1 USD = 4.2 trillion Marks" },
+      { q: "Hyperinflation ka main cause?", a: "WWI reparations fund karne ke liye excessive money printing" },
+      { q: "Rentenmark kya tha?", a: "1923 mein naya stable currency jo land se backed tha" },
+      { q: "Weimar hyperinflation aur WWII ka connection?", a: "Economic devastation ne middle class radicalize kiya — Nazi support badhaya" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "Weimar hyperinflation ne German society aur politics ko kaise affect kiya? WWII se connection explain karo." },
+      { type: "MBA", q: "Quantity Theory of Money ko Weimar hyperinflation ke example se explain karo." },
+      { type: "CFA", q: "How does hyperinflation destroy wealth and what historical examples show this most clearly?" }
+    ],
+    meme: `Germany 1923:
+Baker: 'Bread = 100 billion marks'
+Customer: 'Ruko, paise lata hoon'
+*Runs home, back in 20 mins*
+Baker: 'Ab 200 billion marks hai'
+
+Log literally:
+- Wheelbarrow mein cash 🛒
+- Cash jalaate the heating ke liye 🔥
+- Ek American dollar se hotel + dinner 🇺🇸
+
+John Keynes 1919: 'Treaty of Versailles se yahi hoga'
+Allied Powers: 'Chup, expert mat ban' 🙄
+History: 🙂`,
+    expertQuotes: ['"The Weimar inflation was the psychological root of Germany\'s political catastrophe." — Sebastian Haffner', '"Inflation is always and everywhere a monetary phenomenon." — Milton Friedman']
+  },
+  {
+    id: 14, year: 1991, title: "India's Balance of Payments Crisis & LPG Reforms", emoji: "🇮🇳",
+    category: "Economic Recessions & Depressions", tags: ["India", "liberalization", "IMF", "Manmohan Singh"],
+    difficulty: "Intermediate", region: "India",
+    short: "India ke paas sirf 3 weeks ka foreign exchange tha. Gold mortgage rakhna pada. Phir Manmohan Singh aur Narasimha Rao ne India ko duniya ke liye khol diya.",
+    headline: '"INDIA MORTGAGES GOLD — ECONOMY ON BRINK" — Times of India, July 1991',
+    story: `1991 mein India ki situation desperate thi:
+- Foreign exchange reserves sirf $1.2 billion — barely 3 weeks ka import cover
+- 70 tonnes gold Bank of England aur UBS ko mortgage rakhna pada
+- Inflation 17%
+- Current account deficit huge
+
+Gulf War (1990-91) ne oil prices badhai — India buri tarah hit hua. Soviet Union collapse hua — trade markets gaye. NRI remittances down.
+
+PV Narasimha Rao PM bane. Manmohan Singh Finance Minister. Yeh do log India ka economic destiny badal denge.
+
+Budget 1991 — historic:
+- License Raj khatam kiya (businesses ko har cheez ke liye government permission chahiye thi)
+- Import duties cut kiye
+- Rupee devalued 18-22%
+- FDI ko allow kiya
+- Public sector monopoly tod di
+
+Manmohan Singh ne budget speech mein Victor Hugo quote kiya: "No power on earth can stop an idea whose time has come." Yeh tha LPG — Liberalization, Privatization, Globalization.`,
+    concepts: ["Balance of Payments", "Foreign Exchange Reserves", "Current Account Deficit", "Devaluation", "License Raj", "Liberalization"],
+    eli5: "Socho ghar pe sirf 3 din ka khana bacha tha. Kuch gehne girvi rakhne pade. Phir decide kiya ki ab dukan khud chalani hai, kisi ki permission nahi leni — aur dukan boom kar gayi.",
+    hotTakes: ["License Raj ne decades of growth waste kiya — India 1991 mein nahi, 1971 mein liberalize ho sakta tha", "IMF ka dbaab tha — was reform truly voluntary?", "1991 reforms incomplete hain — labour reform, land reform abhi bhi pending"],
+    whatIf: "Agar India 1970s mein hi liberalize kiya hota, toh China jaisi growth 20 saal pehle milti.",
+    conspiracy: "Kuch historians kehte hain 1991 crisis deliberately allow ki gayi taaki IMF/World Bank ki conditions accept karna politically possible ho.",
+    globalImpact: "India ki 8-9% GDP growth in 2000s. IT sector explosion. Poverty reduction — 270+ million log poverty se bahar. 'India Rising' narrative.",
+    marketImpact: { stocks: "Sensex began its long bull run", commodities: "Import liberalization changed commodity markets", interestRates: "Interest rates gradually liberalized", currency: "Rupee devalued, then slowly appreciated over decades" },
+    solutions: ["IMF stand-by arrangement", "Rupee devaluation", "License Raj abolition", "Trade liberalization", "FDI opening", "FERA replaced by FEMA later"],
+    couldHavePrevented: "Earlier liberalization, less import substitution policy, better forex management.",
+    learnings: ["Crisis can be catalyst for reform", "Protectionism has real costs", "Economic reforms need political will and right timing", "India ka potential was always there — just needed to be unleashed"],
+    flashcards: [
+      { q: "1991 mein India ke paas kitna forex tha?", a: "$1.2 billion — sirf 3 weeks ka import cover" },
+      { q: "India ne kitna gold mortgage rakhna?", a: "67 tonnes — Bank of England aur UBS ke paas" },
+      { q: "LPG kya hai?", a: "Liberalization, Privatization, Globalization — 1991 reforms" },
+      { q: "License Raj kya tha?", a: "System jisme businesses ko almost every decision ke liye government permission chahiye thi" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "1991 ka Balance of Payments crisis kaise hua aur LPG reforms ne India ko kaise transform kiya?" },
+      { type: "MBA", q: "India ki 1991 reforms ki political economy explain karo — crisis se reform tak." },
+      { type: "CA", q: "1991 ke baad India mein foreign exchange regulation kaise change hui? FERA se FEMA tak." }
+    ],
+    meme: `India 1991:
+RBI: 'Sir, forex reserves sirf 3 weeks ka' 😰
+Govt: 'Gold mortgage rakhte hain'
+IMF: 'Reforms karo toh paise denge'
+Manmohan Singh: 'Theek hai. License Raj band. India open for business.'
+
+1991 to 2024:
+$4 billion GDP → $3.5 TRILLION GDP 📈
+IT sector: 💻🌍
+270 million log poverty se bahar 🙌`,
+    expertQuotes: ['"No power on earth can stop an idea whose time has come." — Manmohan Singh, Budget Speech 1991', '"The 1991 reforms were India\'s defining moment — from a closed, inefficient economy to a dynamic one." — Montek Singh Ahluwalia']
+  },
+  {
+    id: 15, year: 2001, title: "Argentina's Default & Corralito", emoji: "🇦🇷",
+    category: "Currency Collapses & Hyperinflation", tags: ["Argentina", "default", "currency", "IMF", "peso"],
+    difficulty: "Intermediate", region: "Latin America",
+    short: "Argentina ne $100 billion default kiya — history ka sabse bada at that time. Log bank accounts se paise nahi nikal sakte the. Presidents badlte rahe in days.",
+    headline: '"ARGENTINA IN CHAOS — FIFTH PRESIDENT IN TWO WEEKS" — BBC, January 2002',
+    story: `Argentina 1990s mein ek Argentine Peso = 1 US Dollar peg rakhta tha — currency board system. Stability aayi, inflation ruki. Lekin economy competitive nahi rahi (dollar strong tha).
+
+1999 mein Brazil ne devalue kiya — Argentina ke exports aur expensive ho gaye. Recession shuru. Debt badha. IMF se loan liya — austerity conditions ke saath.
+
+December 2001 — Corralito: Bank accounts pe lock laga diya. Log sirf $250/week nikal sakte the. Middle class pagal ho gayi — unka paisa trapped tha.
+
+Roads pe protests. Pots aur pans bajake (Cacerolazo). Rashtrapaati resign kiya. Phir doosra. Phir teesra. 2 hafte mein 5 presidents.
+
+Default: $100 billion — history ka sabse bada sovereign default. Peso devalue hua — 1 USD = 4 peso. Jo 1:1 tha.
+
+Bondholder — pensioners, foreign investors — barbad. Argentina globally isolated.`,
+    concepts: ["Currency Board", "Sovereign Default", "Capital Controls", "Convertibility", "External Debt", "Debt Restructuring"],
+    eli5: "Socho tumne promise kiya ki tumhara 1 marble = dost ka 1 marble hamesha. Phir tumhare paas marbles khatam ho gayi. Promise todo, value gir gayi.",
+    hotTakes: ["IMF ki austerity conditions ne crisis accelerate ki", "Argentina's problem was political, not just economic", "Default ne actually faster recovery di compared to austerity path"],
+    whatIf: "Agar Argentina ne Brazil ke saath 1999 mein devalue kiya hota, toh 2001 ki catastrophe avoid hoti.",
+    conspiracy: "Kuch economists kehte hain IMF ne Argentina ko fail hone diya taaki lesson mile baaki countries ko — 'moral hazard' prevent karne ke liye.",
+    globalImpact: "Latin America ko warning. Brazil ne more flexible policies maintain kiya. IMF ke credibility ko aur damage hua.",
+    marketImpact: { stocks: "Buenos Aires Merval -70%+", commodities: "Soya exports eventually Argentina ki recovery ka engine bane", interestRates: "Default — Argentina isolated from credit markets years", currency: "Peso 1:1 se 4:1 crash" },
+    solutions: ["Peso devaluation — Convertibility end", "Debt restructuring — biggest haircut in history (70%+)", "Export-led recovery (soya, beef)", "Kirchner populist policies"],
+    couldHavePrevented: "Earlier devaluation, less rigid currency board, sustainable debt levels.",
+    learnings: ["Fixed exchange rates in a crisis become prison", "Sovereign default is painful but sometimes necessary", "Middle class savings protection should be priority", "IMF conditionality can backfire"],
+    flashcards: [
+      { q: "Corralito kya tha?", a: "2001 mein Argentina bank accounts pe lock — sirf $250/week withdrawal" },
+      { q: "Argentina ka 2001 default kitna bada tha?", a: "$100 billion — history ka largest at that time" },
+      { q: "2 hafte mein kitne presidents bade?", a: "5 presidents resigned in 2 weeks" },
+      { q: "Convertibility plan kya tha?", a: "1 Peso = 1 Dollar ka fixed peg — 1991 mein laya, 2002 mein toda" }
+    ],
+    examQs: [
+      { type: "UPSC", q: "Argentina 2001 crisis ke causes aur consequences explain karo. IMF ki role kya thi?" },
+      { type: "CFA", q: "How do currency board arrangements create vulnerabilities during external shocks? Argentina case study." }
+    ],
+    meme: `Argentina 2001:
+'1 Peso = 1 Dollar!' 🤝💪
+IMF: 'Austerity karo'
+People: 'Ok...'
+Brazil: *devalues*
+Argentina: 'Oh no'
+Bank: 'Accounts locked! Only $250/week'
+People: 🥘 *banging pots on streets*
+5 Presidents in 2 weeks: 👋👋👋👋👋
+
+Peso 2002: 1 USD = 4 Peso
+Bondholders: 😭
+Argentina: 'Default. Sorry not sorry.' 🤷`,
+    expertQuotes: ['"Argentina is a country that has committed economic suicide many times." — Jorge Luis Borges (adapted)', '"The Argentine crisis showed that IMF\'s \'tough love\' can kill the patient." — Joseph Stiglitz']
+  }
+];
+
+const GLOSSARY = [
+  { term: "Inflation", def: "Prices ka general level badhna — paiso ki purchasing power ghatti hai" },
+  { term: "Deflation", def: "Prices girna — sunta hai achha, lekin economy ke liye dangerous" },
+  { term: "GDP", def: "Gross Domestic Product — ek saal mein desh mein produce hui sab goods/services ki value" },
+  { term: "Recession", def: "Do consecutive quarters mein GDP negative growth — economy shrink karti hai" },
+  { term: "Depression", def: "Severe, prolonged recession — Great Depression benchmark hai" },
+  { term: "Leverage", def: "Udhaar lekar invest karna — gains aur losses dono amplify hote hain" },
+  { term: "Hedge Fund", def: "Private investment fund jo complex strategies use karta hai — only for wealthy/institutional investors" },
+  { term: "CDO", def: "Collateralized Debt Obligation — loans bundle karke bana complex financial instrument" },
+  { term: "QE", def: "Quantitative Easing — central bank assets kharidta hai market mein money inject karne ke liye" },
+  { term: "Austerity", def: "Government spending cuts + tax hikes deficit reduce karne ke liye" },
+  { term: "Default", def: "Loan payment na kar paana — sovereign default = government ka bond payment miss karna" },
+  { term: "Stagflation", def: "High inflation + high unemployment + slow growth — teeno ek saath (unusual)" },
+  { term: "Contagion", def: "Financial crisis ka ek desh se doosre mein phailna" },
+  { term: "Moral Hazard", def: "Jab bailout ki expectation risky behavior encourage kare" },
+  { term: "Speculation", def: "High risk investments karna — fundamentals nahi, price movement pe bet" },
+  { term: "Bubble", def: "Asset price bahut zyada bahut tezi se badhti hai, phir sharply girती hai" },
+  { term: "Arbitrage", def: "Same asset different markets mein different price — dono sides trade karke risk-free profit" },
+  { term: "Reserve Currency", def: "Jo currency international trade aur reserves mein sabse zyada use hoti hai (currently USD)" },
+  { term: "Pegged Currency", def: "Ek currency ko doosri se fixed rate pe rakhna — maintain karne ke liye forex reserves chahiye" },
+  { term: "Bond Yield", def: "Bond pe milne wala return — price se inverse relation hota hai" },
+  { term: "Fiscal Policy", def: "Government spending aur taxation — stimulus ya austerity" },
+  { term: "Monetary Policy", def: "Central bank ka interest rates aur money supply control" },
+  { term: "Balance of Payments", def: "Desh ka sab international financial transactions ka record" },
+  { term: "Hyperinflation", def: "Extreme inflation — 50%+ per month — currency essentially worthless ho jaati hai" },
+  { term: "Short Selling", def: "Kisi asset ke giro ke bet lagna — pehle becho, baad mein kharido" }
+];
+
+const CATEGORIES = ["All", "Stock Market Crashes", "Banking & Financial Crises", "Currency Collapses & Hyperinflation", "Economic Recessions & Depressions", "Trade Wars & Sanctions", "Central Bank Disasters & Triumphs", "Corporate Scams & Frauds", "Rare & Hidden Economic Events", "Rare & Hidden"];
+
+const XP_LEVELS = [
+  { level: 1, title: "Naya Investor", min: 0 },
+  { level: 2, title: "Market Watcher", min: 100 },
+  { level: 3, title: "Economic Analyst", min: 300 },
+  { level: 4, title: "Crisis Expert", min: 600 },
+  { level: 5, title: "Financial Historian", min: 1000 },
+  { level: 6, title: "Wall Street Guru", min: 1500 },
+  { level: 7, title: "Legendary Economist", min: 2500 }
+];
+
+function getLevel(xp) {
+  let lvl = XP_LEVELS[0];
+  for (let l of XP_LEVELS) { if (xp >= l.min) lvl = l; }
+  return lvl;
+}
+
+// ---- STATE ----
+let state = {
+  dark: true,
+  tab: "home",
+  selectedEvent: null,
+  readMode: "medium",
+  activeSection: "story",
+  searchQ: "",
+  filterCat: "All",
+  bookmarks: [],
+  xp: 0,
+  quizState: null,
+  quizAnswer: "",
+  quizScore: { correct: 0, total: 0 },
+  flashIdx: 0,
+  flashFlipped: false,
+  aiContent: {},
+  aiLoading: false,
+  glossarySearch: "",
+  completedEvents: [],
+  notification: null,
+  quizFeedback: null
+};
+
+function setState(updates) {
+  Object.assign(state, updates);
+  render();
+}
+
+// ---- HELPERS ----
+function showNotif(msg, type = "success") {
+  state.notification = { msg, type };
+  render();
+  setTimeout(() => { state.notification = null; render(); }, 2500);
+}
+
+function addXp(amt, reason) {
+  const oldLvl = getLevel(state.xp).level;
+  state.xp += amt;
+  const newLvl = getLevel(state.xp).level;
+  if (newLvl > oldLvl) showNotif(`🎉 Level Up! Tum ab ${getLevel(state.xp).title} ho! +${amt} XP`, "levelup");
+  else showNotif(`+${amt} XP — ${reason}`, "xp");
+}
+
+function toggleBookmark(id) {
+  if (state.bookmarks.includes(id)) {
+    state.bookmarks = state.bookmarks.filter(x => x !== id);
+    showNotif("Bookmark remove kiya", "info");
+  } else {
+    state.bookmarks.push(id);
+    showNotif("📌 Bookmarked!", "info");
+  }
+}
+
+function markComplete(id) {
+  if (!state.completedEvents.includes(id)) {
+    state.completedEvents.push(id);
+    addXp(50, "Event completed!");
+  }
+}
+
+async function callClaude(prompt) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  const data = await res.json();
+  return data.content?.map(i => i.text || "").join("\n") || "Content generate nahi ho saka.";
+}
+
+async function generateAI(event, type) {
+  const key = `${event.id}-${type}`;
+  if (state.aiContent[key]) return;
+  state.aiLoading = true;
+  render();
+  const prompts = {
+    deepdive: `Tum ek expert financial historian aur economics teacher ho. Hinglish mein (Hindi + English mix) ek VERY detailed deep dive likho "${event.title} (${event.year})" ke baare mein. Include: geopolitical context, detailed timeline, key players aur unki decisions, economic mechanics (bond markets, currency, stocks pe impact), alternative perspectives, aur modern day relevance. Zyada se zyada 800 words. Engaging aur story-like likho.`,
+    concepts: `Tum ek brilliant economics teacher ho. Hinglish mein (Hindi + English mix) explain karo in 5-7 key economic/financial concepts jo "${event.title}" crisis mein central the. Har concept ko: naam, simple definition (ELI5 style), aur is event mein kaise kaam kiya — is format mein likho. Max 600 words.`,
+    modern: `Hinglish mein batao: "${event.title} (${event.year})" ke kya parallels aaj 2024-25 ki duniya mein dikh rahe hain? Stock markets, crypto, geopolitics, India's economy — kahan kahan yeh patterns repeat ho rahe hain? Conversational aur engaging likho. Max 400 words.`
+  };
+  const content = await callClaude(prompts[type] || prompts.deepdive);
+  state.aiContent[key] = content;
+  state.aiLoading = false;
+  addXp(20, "Deep dive explored!");
+}
+
+// ---- COLORS ----
+function colors() {
+  const dark = state.dark;
+  return {
+    bg: dark ? "#0a0e1a" : "#f0f4ff",
+    card: dark ? "#111827" : "#ffffff",
+    card2: dark ? "#1a2235" : "#f8faff",
+    text: dark ? "#e2e8f0" : "#1a202c",
+    sub: dark ? "#94a3b8" : "#64748b",
+    accent: "#6366f1",
+    accent2: "#10b981",
+    accent3: "#f59e0b",
+    danger: "#ef4444",
+    border: dark ? "#1e2d4a" : "#e2e8f0"
+  };
+}
+
+function c() { return colors(); }
+
+// ---- RENDER HELPERS ----
+function el(tag, props, ...children) {
+  const elem = document.createElement(tag);
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (k === 'style' && typeof v === 'object') Object.assign(elem.style, v);
+      else if (k === 'className') elem.className = v;
+      else if (k.startsWith('on')) elem.addEventListener(k.slice(2).toLowerCase(), v);
+      else elem.setAttribute(k, v);
+    }
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined) continue;
+    if (typeof child === 'string' || typeof child === 'number') elem.appendChild(document.createTextNode(String(child)));
+    else if (child instanceof Node) elem.appendChild(child);
+  }
+  return elem;
+}
+
+function badge(color, text) {
+  return el('span', {
+    style: { background: color + "22", color, borderRadius: "20px", padding: "3px 10px", fontSize: "11px", fontWeight: "700", display: "inline-block" }
+  }, text);
+}
+
+function tag(color, text) {
+  color = color || c().accent;
+  return el('span', {
+    style: { background: color + "22", color, border: `1px solid ${color}44`, borderRadius: "20px", padding: "2px 10px", fontSize: "11px", fontWeight: "600", display: "inline-block" }
+  }, text);
+}
+
+function btn(active, text, onClick, color) {
+  color = color || c().accent;
+  const b = el('button', {
+    className: 'tab-btn',
+    style: {
+      background: active ? color : "transparent",
+      color: active ? "#fff" : c().sub,
+      border: `1px solid ${active ? color : c().border}`,
+      borderRadius: "8px", padding: "6px 14px", cursor: "pointer",
+      fontSize: "13px", fontWeight: active ? "600" : "400"
+    }
+  }, text);
+  if (onClick) b.addEventListener('click', onClick);
+  return b;
+}
+
+function card(content, hover, extraStyle) {
+  const d = el('div', {
+    className: hover ? 'card-hover' : '',
+    style: {
+      background: c().card, border: `1px solid ${c().border}`, borderRadius: "16px",
+      padding: "20px", marginBottom: "16px", cursor: hover ? "pointer" : "default",
+      transition: "all 0.2s", boxShadow: state.dark ? "0 4px 20px rgba(0,0,0,0.3)" : "0 2px 10px rgba(0,0,0,0.05)",
+      ...extraStyle
+    }
+  });
+  if (Array.isArray(content)) content.forEach(c2 => c2 && d.appendChild(c2));
+  else if (content) d.appendChild(content);
+  return d;
+}
+
+function input(placeholder, value, onInput, extraStyle) {
+  const i = el('input', {
+    style: {
+      background: c().card2, border: `1px solid ${c().border}`, borderRadius: "10px",
+      padding: "10px 16px", color: c().text, fontSize: "14px", outline: "none",
+      width: "100%", boxSizing: "border-box", ...extraStyle
+    },
+    placeholder, value: value || ""
+  });
+  i.addEventListener('input', onInput);
+  return i;
+}
+
+// ---- PAGES ----
+function renderHome() {
+  const level = getLevel(state.xp);
+  const nextLevel = XP_LEVELS.find(l => l.min > state.xp);
+  const xpProgress = nextLevel ? ((state.xp - level.min) / (nextLevel.min - level.min)) * 100 : 100;
+
+  const div = el('div', { style: { padding: "20px 16px", maxWidth: "900px", margin: "0 auto" } });
+
+  // Hero
+  const hero = el('div', {
+    style: {
+      background: "linear-gradient(135deg, #1e1b4b, #312e81, #1e3a5f)", color: "#fff",
+      textAlign: "center", padding: "40px", marginBottom: "24px", borderRadius: "16px"
+    }
+  });
+  hero.appendChild(el('div', { style: { fontSize: "48px", marginBottom: "8px" } }, "🏛️"));
+  const h1 = el('h1', {
+    style: {
+      fontSize: "28px", fontWeight: "800", margin: "0 0 8px",
+      background: "linear-gradient(90deg, #a78bfa, #60a5fa, #34d399)",
+      WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent"
+    }
+  }, "FinCrisis Chronicles");
+  hero.appendChild(h1);
+  hero.appendChild(el('p', { style: { color: "#94a3b8", margin: "0 0 20px", fontSize: "15px" } }, "Duniya ke sabse bade financial aur economic events — story mode mein 📖"));
+  const tags = el('div', { style: { display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" } });
+  tags.appendChild(tag("#a78bfa", `🎓 ${EVENTS.length}+ Events`));
+  tags.appendChild(tag("#60a5fa", "🧠 AI-Powered"));
+  tags.appendChild(tag("#34d399", "🏆 Gamified"));
+  tags.appendChild(tag("#f59e0b", "🇮🇳 Hinglish"));
+  hero.appendChild(tags);
+  div.appendChild(hero);
+
+  // XP bar
+  const xpCard = card(null, false);
+  const xpTop = el('div', { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" } });
+  xpTop.appendChild(el('div', null,
+    el('span', { style: { fontWeight: "700", fontSize: "15px" } }, `⚡ Level ${level.level} — ${level.title}`),
+    el('span', { style: { marginLeft: "12px", color: c().accent3, fontSize: "13px" } }, `${state.xp} XP`)
+  ));
+  xpTop.appendChild(badge(c().accent2, `${state.completedEvents.length}/${EVENTS.length} Events`));
+  xpCard.appendChild(xpTop);
+  const barBg = el('div', { style: { background: c().border, borderRadius: "99px", height: "8px", overflow: "hidden" } });
+  const barFill = el('div', { className: 'xp-bar-fill', style: { background: `linear-gradient(90deg, ${c().accent}, ${c().accent2})`, width: `${xpProgress}%`, height: "100%", borderRadius: "99px" } });
+  barBg.appendChild(barFill);
+  xpCard.appendChild(barBg);
+  if (nextLevel) xpCard.appendChild(el('p', { style: { color: c().sub, fontSize: "12px", marginTop: "6px" } }, `${nextLevel.min - state.xp} XP aur chahiye "${nextLevel.title}" banne ke liye`));
+  div.appendChild(xpCard);
+
+  // Stats
+  const stats = el('div', { style: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "12px", marginBottom: "20px" } });
+  [
+    { icon: "📚", val: state.completedEvents.length, label: "Events Read" },
+    { icon: "📌", val: state.bookmarks.length, label: "Bookmarks" },
+    { icon: "✅", val: state.quizScore.correct, label: "Quiz Correct" }
+  ].forEach(s2 => {
+    const sc = el('div', {
+      style: { background: c().card, border: `1px solid ${c().border}`, borderRadius: "16px", padding: "16px", textAlign: "center", boxShadow: "0 2px 10px rgba(0,0,0,0.1)" }
+    });
+    sc.appendChild(el('div', { style: { fontSize: "24px" } }, s2.icon));
+    sc.appendChild(el('div', { style: { fontSize: "22px", fontWeight: "800", color: c().accent } }, String(s2.val)));
+    sc.appendChild(el('div', { style: { fontSize: "11px", color: c().sub } }, s2.label));
+    stats.appendChild(sc);
+  });
+  div.appendChild(stats);
+
+  // CTA
+  const ctaCard = el('div', {
+    style: { background: c().card2, border: `1px solid ${c().border}`, borderRadius: "16px", padding: "20px", textAlign: "center" }
+  });
+  ctaCard.appendChild(el('p', { style: { color: c().sub, marginBottom: "12px" } }, "Chronological story mode mein start karo ya koi bhi event choose karo"));
+  const ctaBtns = el('div', { style: { display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" } });
+  const b1 = el('button', {
+    style: { background: c().accent, color: "#fff", border: "none", borderRadius: "10px", padding: "10px 24px", cursor: "pointer", fontWeight: "700", fontSize: "14px" }
+  }, "📖 Story Mode Shuru Karo");
+  b1.addEventListener('click', () => setState({ tab: "events" }));
+  const b2 = el('button', {
+    style: { background: c().accent2, color: "#fff", border: "none", borderRadius: "10px", padding: "10px 24px", cursor: "pointer", fontWeight: "700", fontSize: "14px" }
+  }, "🔍 Events Browse Karo");
+  b2.addEventListener('click', () => setState({ tab: "events" }));
+  ctaBtns.appendChild(b1); ctaBtns.appendChild(b2);
+  ctaCard.appendChild(ctaBtns);
+  div.appendChild(ctaCard);
+
+  return div;
+}
+
+function renderEvents() {
+  const filtered = EVENTS.filter(e => {
+    const q = state.searchQ.toLowerCase();
+    const matchCat = state.filterCat === "All" || e.category === state.filterCat;
+    const matchQ = !q || e.title.toLowerCase().includes(q) || e.year.toString().includes(q) || e.tags.some(t => t.toLowerCase().includes(q));
+    return matchCat && matchQ;
+  });
+
+  const div = el('div', { style: { padding: "16px", maxWidth: "900px", margin: "0 auto" } });
+
+  const filters = el('div', { style: { marginBottom: "16px", display: "flex", gap: "10px", flexWrap: "wrap" } });
+  const searchInput = input("🔍 Search event, year, tag...", state.searchQ, e => {
+    state.searchQ = e.target.value;
+    render();
+  }, { maxWidth: "300px", width: "300px" });
+  filters.appendChild(searchInput);
+
+  const sel = el('select', {
+    style: { background: c().card2, border: `1px solid ${c().border}`, borderRadius: "10px", padding: "10px 16px", color: c().text, fontSize: "14px", outline: "none", maxWidth: "220px" }
+  });
+  CATEGORIES.forEach(cat => {
+    const opt = el('option', { value: cat }, cat);
+    if (cat === state.filterCat) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener('change', e => { state.filterCat = e.target.value; render(); });
+  filters.appendChild(sel);
+  div.appendChild(filters);
+
+  div.appendChild(el('div', { style: { marginBottom: "16px" } }, badge(c().sub, `${filtered.length} events found`)));
+
+  filtered.forEach(ev => {
+    const evCard = el('div', {
+      className: 'card-hover',
+      style: {
+        background: c().card, border: `1px solid ${c().border}`, borderRadius: "16px",
+        padding: "20px", marginBottom: "16px", cursor: "pointer",
+        display: "flex", gap: "16px", alignItems: "flex-start",
+        transition: "all 0.2s", boxShadow: "0 4px 20px rgba(0,0,0,0.15)"
+      }
+    });
+    evCard.addEventListener('click', () => {
+      state.selectedEvent = ev;
+      state.activeSection = "story";
+      state.flashIdx = 0;
+      state.flashFlipped = false;
+      state.tab = "detail";
+      markComplete(ev.id);
+      addXp(10, "Event khola!");
+    });
+
+    evCard.appendChild(el('div', { style: { fontSize: "36px", minWidth: "48px", textAlign: "center" } }, ev.emoji));
+    const info = el('div', { style: { flex: "1" } });
+    const meta = el('div', { style: { display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap", marginBottom: "6px" } });
+    meta.appendChild(el('span', { style: { fontWeight: "800", fontSize: "16px" } }, ev.title));
+    meta.appendChild(badge(c().accent3, ev.year));
+    meta.appendChild(badge(c().sub, ev.region));
+    if (state.completedEvents.includes(ev.id)) meta.appendChild(badge(c().accent2, "✓ Done"));
+    if (state.bookmarks.includes(ev.id)) meta.appendChild(badge(c().accent3, "📌"));
+    info.appendChild(meta);
+    info.appendChild(el('p', { style: { color: c().sub, fontSize: "13px", margin: "0 0 8px" } }, ev.short));
+    const evTags = el('div', { style: { display: "flex", gap: "6px", flexWrap: "wrap" } });
+    evTags.appendChild(tag(c().accent, ev.category));
+    ev.tags.slice(0, 3).forEach(t => evTags.appendChild(tag(c().sub, t)));
+    info.appendChild(evTags);
+    evCard.appendChild(info);
+    div.appendChild(evCard);
+  });
+
+  return div;
+}
+
+function renderDetail() {
+  const ev = state.selectedEvent;
+  if (!ev) return el('div', null, "No event selected");
+
+  const div = el('div', { style: { padding: "16px", maxWidth: "900px", margin: "0 auto" } });
+
+  // Header card
+  const hCard = el('div', {
+    style: { background: "linear-gradient(135deg, #1e1b4b88, #0a0e1a)", border: `1px solid ${c().border}`, borderRadius: "16px", padding: "20px", marginBottom: "16px" }
+  });
+  const hTop = el('div', { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "10px" } });
+  const hInfo = el('div');
+  hInfo.appendChild(el('div', { style: { fontSize: "40px" } }, ev.emoji));
+  hInfo.appendChild(el('h2', { style: { margin: "8px 0 4px", fontSize: "22px", fontWeight: "800", color: c().text } }, ev.title));
+  const hMeta = el('div', { style: { display: "flex", gap: "8px", flexWrap: "wrap" } });
+  hMeta.appendChild(badge(c().accent3, ev.year));
+  hMeta.appendChild(badge(c().sub, ev.region));
+  hMeta.appendChild(badge(c().accent, ev.category));
+  hInfo.appendChild(hMeta);
+  hInfo.appendChild(el('p', { style: { color: c().sub, fontSize: "13px", marginTop: "8px" } }, ev.short));
+  hTop.appendChild(hInfo);
+
+  const hBtns = el('div', { style: { display: "flex", gap: "8px", flexDirection: "column" } });
+  const bmBtn = btn(state.bookmarks.includes(ev.id), state.bookmarks.includes(ev.id) ? "📌 Saved" : "📌 Save", () => { toggleBookmark(ev.id); }, c().accent3);
+  bmBtn.style.padding = "8px 16px";
+  const doneBtn = btn(state.completedEvents.includes(ev.id), state.completedEvents.includes(ev.id) ? "✅ Done" : "Mark Done", () => markComplete(ev.id), c().accent2);
+  doneBtn.style.padding = "8px 16px";
+  hBtns.appendChild(bmBtn); hBtns.appendChild(doneBtn);
+  hTop.appendChild(hBtns);
+  hCard.appendChild(hTop);
+
+  // Read mode
+  const rm = el('div', { style: { display: "flex", gap: "8px", marginTop: "12px", flexWrap: "wrap" } });
+  [["short", "⚡ Short"], ["medium", "📖 Medium"], ["deepdive", "🔬 Deep Dive"]].forEach(([mode, label]) => {
+    rm.appendChild(btn(state.readMode === mode, label, () => setState({ readMode: mode })));
+  });
+  hCard.appendChild(rm);
+  div.appendChild(hCard);
+
+  // Section nav
+  const nav = el('div', { className: "section-nav" });
+  [
+    ["story", "📖 Story"], ["concepts", "🧠 Concepts"], ["impact", "🌍 Impact"],
+    ["hotTakes", "🔥 Hot Takes"], ["whatIf", "🤔 What-If"], ["meme", "😂 Meme Zone"],
+    ["flashcards", "🃏 Flashcards"], ["quiz", "📝 Quiz"], ["deepAI", "🤖 AI Deep Dive"], ["headlines", "📰 Headlines"]
+  ].forEach(([key, label]) => {
+    const sb = el('button', {
+      className: 'section-btn',
+      style: {
+        background: state.activeSection === key ? c().accent : c().card2,
+        color: state.activeSection === key ? "#fff" : c().sub,
+        border: `1px solid ${state.activeSection === key ? c().accent : c().border}`
+      }
+    }, label);
+    sb.addEventListener('click', () => setState({ activeSection: key }));
+    nav.appendChild(sb);
+  });
+  div.appendChild(nav);
+
+  // Sections
+  const section = state.activeSection;
+
+  if (section === "story") {
+    const sc = card(null);
+    if (state.readMode === "short") {
+      sc.appendChild(el('p', { style: { fontSize: "15px", lineHeight: "1.8" } }, ev.short));
+      sc.appendChild(el('p', { style: { color: c().sub, fontSize: "13px", marginTop: "8px" } }, ev.eli5));
+    } else if (state.readMode === "medium") {
+      sc.appendChild(el('p', { style: { fontStyle: "italic", color: c().accent3, borderLeft: `3px solid ${c().accent3}`, paddingLeft: "12px", marginBottom: "16px", fontSize: "13px" } }, ev.headline));
+      const story = el('div', { style: { whiteSpace: "pre-line", lineHeight: "1.9", fontSize: "14px" } }, ev.story);
+      sc.appendChild(story);
+      const eli5Box = el('div', { style: { marginTop: "16px", padding: "12px", background: c().card2, borderRadius: "10px", borderLeft: `3px solid ${c().accent2}` } });
+      eli5Box.appendChild(el('strong', { style: { color: c().accent2 } }, "🧒 ELI5 (Simple Version):"));
+      eli5Box.appendChild(el('p', { style: { color: c().sub, fontSize: "13px", marginTop: "4px" } }, ev.eli5));
+      sc.appendChild(eli5Box);
+    } else {
+      sc.appendChild(el('p', { style: { fontStyle: "italic", color: c().accent3, borderLeft: `3px solid ${c().accent3}`, paddingLeft: "12px", marginBottom: "16px", fontSize: "13px" } }, ev.headline));
+      sc.appendChild(el('div', { style: { whiteSpace: "pre-line", lineHeight: "1.9", fontSize: "14px", marginBottom: "16px" } }, ev.story));
+      const eli5b = el('div', { style: { background: c().card2, padding: "16px", borderRadius: "10px", marginBottom: "12px" } });
+      eli5b.appendChild(el('strong', null, "🧒 ELI5: "));
+      eli5b.appendChild(el('span', { style: { color: c().sub, fontSize: "13px" } }, ev.eli5));
+      sc.appendChild(eli5b);
+      const solb = el('div', { style: { background: c().card2, padding: "16px", borderRadius: "10px", marginBottom: "12px" } });
+      solb.appendChild(el('strong', null, "💡 Solutions Used:"));
+      const ul = el('ul', { style: { color: c().sub, fontSize: "13px", marginTop: "8px", paddingLeft: "20px" } });
+      ev.solutions.forEach(s2 => ul.appendChild(el('li', null, s2)));
+      solb.appendChild(ul);
+      sc.appendChild(solb);
+      const prev = el('div', { style: { background: c().card2, padding: "16px", borderRadius: "10px" } });
+      prev.appendChild(el('strong', null, "🚫 Could Have Been Prevented:"));
+      prev.appendChild(el('p', { style: { color: c().sub, fontSize: "13px", marginTop: "4px" } }, ev.couldHavePrevented));
+      sc.appendChild(prev);
+    }
+    div.appendChild(sc);
+  }
+
+  if (section === "concepts") {
+    const cc = card(null);
+    cc.appendChild(el('h3', { style: { color: c().accent, marginTop: "0" } }, "🧠 Key Concepts"));
+    const ct = el('div', { style: { display: "flex", gap: "8px", flexWrap: "wrap" } });
+    ev.concepts.forEach(con => ct.appendChild(tag(c().accent, con)));
+    cc.appendChild(ct);
+    div.appendChild(cc);
+
+    const lc = card(null);
+    lc.appendChild(el('h3', { style: { color: c().accent2, marginTop: "0" } }, "📚 Learning Outcomes"));
+    ev.learnings.forEach((l, i) => {
+      const row = el('div', { style: { display: "flex", gap: "10px", marginBottom: "8px" } });
+      row.appendChild(el('span', { style: { color: c().accent2, fontWeight: "700" } }, `${i + 1}.`));
+      row.appendChild(el('span', { style: { fontSize: "14px" } }, l));
+      lc.appendChild(row);
+    });
+    div.appendChild(lc);
+
+    const qc = card(null);
+    qc.appendChild(el('h3', { style: { color: c().accent3, marginTop: "0" } }, "🔥 Expert Quotes"));
+    ev.expertQuotes.forEach(q => {
+      qc.appendChild(el('div', {
+        style: { fontStyle: "italic", color: c().sub, borderLeft: `3px solid ${c().accent3}`, paddingLeft: "12px", marginBottom: "12px", fontSize: "14px" }
+      }, q));
+    });
+    div.appendChild(qc);
+  }
+
+  if (section === "impact") {
+    const g = card(null);
+    g.appendChild(el('h3', { style: { color: c().accent, marginTop: "0" } }, "🌍 Global Impact"));
+    g.appendChild(el('p', { style: { lineHeight: "1.8", fontSize: "14px" } }, ev.globalImpact));
+    div.appendChild(g);
+
+    const m = card(null);
+    m.appendChild(el('h3', { style: { color: c().accent3, marginTop: "0" } }, "📊 Market Impact"));
+    Object.entries(ev.marketImpact).forEach(([k, v]) => {
+      const row = el('div', { style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: `1px solid ${c().border}`, fontSize: "13px" } });
+      row.appendChild(el('span', { style: { color: c().sub, textTransform: "capitalize", fontWeight: "600" } }, k));
+      row.appendChild(el('span', { style: { color: c().text, maxWidth: "60%", textAlign: "right" } }, v));
+      m.appendChild(row);
+    });
+    div.appendChild(m);
+
+    const con = card(null);
+    con.appendChild(el('h3', { style: { color: c().danger, marginTop: "0" } }, "🕵️ Conspiracy vs Reality"));
+    con.appendChild(el('p', { style: { fontSize: "14px", lineHeight: "1.8", color: c().sub } }, ev.conspiracy));
+    div.appendChild(con);
+  }
+
+  if (section === "hotTakes") {
+    const ht = card(null);
+    ht.appendChild(el('h3', { style: { color: c().danger, marginTop: "0" } }, "🔥 Hot Takes & Controversial Opinions"));
+    ev.hotTakes.forEach(h => {
+      const row = el('div', { style: { display: "flex", gap: "10px", marginBottom: "12px", padding: "12px", background: c().card2, borderRadius: "10px", borderLeft: `3px solid ${c().danger}` } });
+      row.appendChild(el('span', { style: { color: c().danger } }, "🌶️"));
+      row.appendChild(el('span', { style: { fontSize: "14px" } }, h));
+      ht.appendChild(row);
+    });
+    div.appendChild(ht);
+  }
+
+  if (section === "whatIf") {
+    const wi = card(null);
+    wi.appendChild(el('h3', { style: { color: "#8b5cf6", marginTop: "0" } }, "🤔 What-If Scenarios (Alternate History)"));
+    wi.appendChild(el('div', { style: { padding: "16px", background: "#8b5cf622", borderRadius: "10px", borderLeft: "3px solid #8b5cf6", fontSize: "14px", lineHeight: "1.8" } }, ev.whatIf));
+    div.appendChild(wi);
+  }
+
+  if (section === "meme") {
+    const mc = card(null);
+    mc.appendChild(el('h3', { style: { color: c().accent3, marginTop: "0" } }, "😂 Meme Zone"));
+    mc.appendChild(el('div', {
+      style: { background: state.dark ? "#1e1b4b" : "#f0f4ff", borderRadius: "12px", padding: "20px", fontFamily: "monospace", fontSize: "14px", lineHeight: "1.9", whiteSpace: "pre-line", border: `2px dashed ${c().accent}` }
+    }, ev.meme));
+    div.appendChild(mc);
+  }
+
+  if (section === "flashcards") {
+    const fc = ev.flashcards[state.flashIdx];
+    const flipCard = el('div', {
+      className: 'flip-card',
+      style: { marginBottom: "16px", minHeight: "160px", position: "relative" }
+    });
+    const inner = el('div', { className: `flip-inner${state.flashFlipped ? ' flipped' : ''}`, style: { minHeight: "160px" } });
+    const front = el('div', {
+      className: 'flip-front',
+      style: { background: c().card, border: `1px solid ${c().border}`, minHeight: "160px", flexDirection: "column", textAlign: "center" }
+    });
+    front.appendChild(el('p', { style: { color: c().sub, fontSize: "12px", marginBottom: "8px" } }, `❓ Question — Card ${state.flashIdx + 1}/${ev.flashcards.length}`));
+    front.appendChild(el('p', { style: { fontSize: "16px", fontWeight: "600" } }, fc.q));
+    front.appendChild(el('p', { style: { color: c().sub, fontSize: "11px", marginTop: "12px" } }, "Tap to see answer"));
+    const back = el('div', {
+      className: 'flip-back',
+      style: { background: c().card2, border: `1px solid ${c().accent2}`, minHeight: "160px", flexDirection: "column", textAlign: "center" }
+    });
+    back.appendChild(el('p', { style: { color: c().accent2, fontSize: "12px", marginBottom: "8px" } }, `✅ Answer — Card ${state.flashIdx + 1}/${ev.flashcards.length}`));
+    back.appendChild(el('p', { style: { fontSize: "16px", fontWeight: "600" } }, fc.a));
+    back.appendChild(el('p', { style: { color: c().sub, fontSize: "11px", marginTop: "12px" } }, "Tap to see question"));
+    inner.appendChild(front); inner.appendChild(back);
+    flipCard.appendChild(inner);
+    flipCard.addEventListener('click', () => {
+      if (!state.flashFlipped) addXp(5, "Flashcard flipped!");
+      setState({ flashFlipped: !state.flashFlipped });
+    });
+    div.appendChild(flipCard);
+
+    const fcBtns = el('div', { style: { display: "flex", gap: "10px", justifyContent: "center" } });
+    fcBtns.appendChild(btn(false, "← Prev", () => setState({ flashIdx: Math.max(0, state.flashIdx - 1), flashFlipped: false })));
+    fcBtns.appendChild(btn(true, "Next →", () => setState({ flashIdx: (state.flashIdx + 1) % ev.flashcards.length, flashFlipped: false })));
+    div.appendChild(fcBtns);
+  }
+
+  if (section === "quiz") {
+    const qc = card(null);
+    const qh = el('div', { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" } });
+    qh.appendChild(el('h3', { style: { color: c().accent2, margin: "0" } }, "📝 Practice Questions"));
+    qh.appendChild(badge(c().accent2, `Score: ${state.quizScore.correct}/${state.quizScore.total}`));
+    qc.appendChild(qh);
+
+    if (!state.quizState || state.quizState.eventId !== ev.id) {
+      ev.examQs.forEach((q, i) => {
+        const qBox = el('div', { style: { marginBottom: "12px", padding: "12px", background: c().card2, borderRadius: "10px" } });
+        qBox.appendChild(badge(c().accent3, q.type));
+        qBox.appendChild(el('p', { style: { fontSize: "14px", marginTop: "8px" } }, q.q));
+        const tryBtn = el('button', {
+          style: { background: c().accent, color: "#fff", border: "none", borderRadius: "8px", padding: "6px 16px", cursor: "pointer", fontSize: "13px", marginTop: "8px" }
+        }, "Try This Question");
+        tryBtn.addEventListener('click', () => {
+          state.quizState = { eventId: ev.id, question: q, feedback: null };
+          state.quizAnswer = "";
+          render();
+          addXp(10, "Quiz attempt!");
+        });
+        qBox.appendChild(tryBtn);
+        qc.appendChild(qBox);
+      });
+    } else {
+      const qs = state.quizState;
+      qc.appendChild(badge(c().accent3, qs.question.type));
+      qc.appendChild(el('p', { style: { fontSize: "15px", margin: "12px 0", fontWeight: "600" } }, qs.question.q));
+      const ta = el('textarea', {
+        style: { background: c().card2, border: `1px solid ${c().border}`, borderRadius: "10px", padding: "10px 16px", color: c().text, fontSize: "14px", outline: "none", width: "100%", boxSizing: "border-box", height: "120px", resize: "vertical", marginBottom: "12px" },
+        placeholder: "Apna jawab yahan likho..."
+      }, state.quizAnswer || "");
+      ta.addEventListener('input', e => { state.quizAnswer = e.target.value; });
+      qc.appendChild(ta);
+
+      const qBtns = el('div', { style: { display: "flex", gap: "10px" } });
+      const submitBtn = el('button', {
+        style: { background: c().accent2, color: "#fff", border: "none", borderRadius: "8px", padding: "8px 20px", cursor: "pointer", fontWeight: "700" }
+      }, state.aiLoading ? "⏳ Evaluating..." : "🤖 AI se Feedback Lo");
+      submitBtn.addEventListener('click', async () => {
+        if (!state.quizAnswer?.trim()) return;
+        state.aiLoading = true;
+        render();
+        const feedback = await callClaude(`Tum ek strict lekin helpful finance/economics exam evaluator ho. Student ne yeh question attempt kiya:\n\nQuestion: ${qs.question.q}\nStudent Answer: ${state.quizAnswer}\n\nHinglish mein (Hindi + English mix) evaluate karo: 1) Kya student ne main points cover kiye? 2) Kya missing tha? 3) Model answer ke key points kya hote? 4) Score 10 mein de. Constructive aur encouraging tone rakho. Max 300 words.`);
+        state.quizState.feedback = feedback;
+        state.quizScore.correct += 1;
+        state.quizScore.total += 1;
+        state.aiLoading = false;
+        addXp(30, "Quiz completed!");
+      });
+      const resetBtn = btn(false, "Reset", () => { state.quizState = null; render(); });
+      qBtns.appendChild(submitBtn); qBtns.appendChild(resetBtn);
+      qc.appendChild(qBtns);
+
+      if (qs.feedback) {
+        const fb = el('div', { style: { marginTop: "16px", padding: "16px", background: c().card2, borderRadius: "10px", whiteSpace: "pre-line", fontSize: "13px", lineHeight: "1.7" } });
+        fb.appendChild(el('strong', { style: { color: c().accent2 } }, "🤖 AI Feedback:"));
+        fb.appendChild(el('p', { style: { marginTop: "8px" } }, qs.feedback));
+        qc.appendChild(fb);
+      }
+    }
+    div.appendChild(qc);
+  }
+
+  if (section === "deepAI") {
+    ["deepdive", "concepts", "modern"].forEach(type => {
+      const ac = card(null);
+      const ah = el('div', { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" } });
+      ah.appendChild(el('h3', { style: { color: c().accent, margin: "0" } },
+        type === "deepdive" ? "🔬 AI Deep Dive" : type === "concepts" ? "🧠 AI Concept Explainer" : "🔮 Modern Parallels (2024-25)"));
+      const key = `${ev.id}-${type}`;
+      const genBtn = el('button', {
+        style: { background: c().accent, color: "#fff", border: "none", borderRadius: "8px", padding: "6px 16px", cursor: "pointer", fontSize: "13px" },
+        disabled: state.aiLoading
+      }, state.aiLoading ? "⏳ Generating..." : state.aiContent[key] ? "🔄 Regenerate" : "✨ Generate");
+      genBtn.addEventListener('click', () => {
+        if (state.aiContent[key]) delete state.aiContent[key];
+        generateAI(ev, type);
+      });
+      ah.appendChild(genBtn);
+      ac.appendChild(ah);
+      if (state.aiContent[key]) {
+        ac.appendChild(el('div', { style: { whiteSpace: "pre-line", fontSize: "13px", lineHeight: "1.8", color: c().text } }, state.aiContent[key]));
+      } else {
+        ac.appendChild(el('p', { style: { color: c().sub, fontSize: "13px" } },
+          `Generate karo AI se ${type === "deepdive" ? "in-depth analysis" : type === "concepts" ? "concept explanations" : "modern day parallels"} ke liye`));
+      }
+      div.appendChild(ac);
+    });
+  }
+
+  if (section === "headlines") {
+    const hc = card(null);
+    hc.appendChild(el('h3', { style: { color: c().accent3, marginTop: "0" } }, "📰 Era Ki Headlines"));
+    hc.appendChild(el('div', {
+      style: { padding: "20px", background: state.dark ? "#1a1200" : "#fffbeb", borderRadius: "12px", border: `2px solid ${c().accent3}44`, fontFamily: "Georgia, serif" }
+    }, el('p', { style: { fontSize: "18px", fontWeight: "800", color: c().accent3, lineHeight: "1.5" } }, ev.headline)));
+    hc.appendChild(el('h4', { style: { color: c().sub, marginTop: "16px" } }, "Key People & Roles:"));
+    const keyPeople = ev.id === 3 ? "Herbert Hoover (President), FDR (New Deal), John Maynard Keynes (theory), Milton Friedman (monetary critique)" :
+      ev.id === 8 ? "Hank Paulson (Treasury), Ben Bernanke (Fed), Dick Fuld (Lehman CEO), Alan Greenspan (ex-Fed)" :
+        ev.id === 14 ? "PV Narasimha Rao (PM), Manmohan Singh (FM), IM Chandrashekhar (prev PM)" :
+          "Key figures shaped this event — explore the story section for details.";
+    hc.appendChild(el('p', { style: { fontSize: "13px", color: c().sub, lineHeight: "1.8" } }, keyPeople));
+    div.appendChild(hc);
+  }
+
+  // Navigation
+  const navDiv = el('div', { style: { display: "flex", gap: "12px", marginTop: "20px", justifyContent: "space-between" } });
+  const idx = EVENTS.findIndex(e => e.id === ev.id);
+  navDiv.appendChild(btn(idx > 0, "← Previous Event", () => {
+    if (idx > 0) setState({ selectedEvent: EVENTS[idx - 1], activeSection: "story", flashIdx: 0, flashFlipped: false });
+  }));
+  navDiv.appendChild(btn(false, "📋 All Events", () => setState({ tab: "events" })));
+  navDiv.appendChild(btn(idx < EVENTS.length - 1, "Next Event →", () => {
+    if (idx < EVENTS.length - 1) {
+      markComplete(EVENTS[idx + 1].id);
+      setState({ selectedEvent: EVENTS[idx + 1], activeSection: "story", flashIdx: 0, flashFlipped: false });
+    }
+  }, c().accent2));
+  div.appendChild(navDiv);
+
+  return div;
+}
+
+function renderTimeline() {
+  const div = el('div', { style: { padding: "16px", maxWidth: "900px", margin: "0 auto" } });
+  div.appendChild(el('h2', { style: { textAlign: "center", color: c().accent } }, "⏳ Financial History Timeline"));
+  const timeline = el('div', { style: { position: "relative", paddingLeft: "24px" } });
+  const line = el('div', { style: { position: "absolute", left: "11px", top: "0", bottom: "0", width: "2px", background: `linear-gradient(${c().accent}, ${c().accent2})`, borderRadius: "99px" } });
+  timeline.appendChild(line);
+
+  EVENTS.slice().sort((a, b) => a.year - b.year).forEach(ev => {
+    const row = el('div', { style: { display: "flex", gap: "16px", marginBottom: "20px", alignItems: "flex-start", cursor: "pointer" } });
+    row.addEventListener('click', () => {
+      state.selectedEvent = ev;
+      state.activeSection = "story";
+      state.tab = "detail";
+      markComplete(ev.id);
+      render();
+    });
+    const dot = el('div', {
+      style: { width: "24px", height: "24px", borderRadius: "50%", background: state.completedEvents.includes(ev.id) ? c().accent2 : c().accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px", color: "#fff", fontWeight: "800", flexShrink: "0", zIndex: "1", lineHeight: "24px", textAlign: "center" }
+    }, ev.emoji);
+    row.appendChild(dot);
+    const rowCard = el('div', {
+      style: { background: c().card, border: `1px solid ${c().border}`, borderRadius: "12px", padding: "14px", flex: "1" }
+    });
+    const rowMeta = el('div', { style: { display: "flex", gap: "8px", alignItems: "center" } });
+    rowMeta.appendChild(badge(c().accent3, ev.year));
+    rowMeta.appendChild(el('span', { style: { fontWeight: "700" } }, ev.title));
+    if (state.completedEvents.includes(ev.id)) rowMeta.appendChild(badge(c().accent2, "✓"));
+    rowCard.appendChild(rowMeta);
+    rowCard.appendChild(el('p', { style: { color: c().sub, fontSize: "12px", margin: "4px 0 0" } }, ev.short.substring(0, 100) + "..."));
+    row.appendChild(rowCard);
+    timeline.appendChild(row);
+  });
+  div.appendChild(timeline);
+  return div;
+}
+
+function renderGlossary() {
+  const filtered = GLOSSARY.filter(g => !state.glossarySearch ||
+    g.term.toLowerCase().includes(state.glossarySearch.toLowerCase()) ||
+    g.def.toLowerCase().includes(state.glossarySearch.toLowerCase()));
+
+  const div = el('div', { style: { padding: "16px", maxWidth: "900px", margin: "0 auto" } });
+  div.appendChild(el('h2', { style: { color: c().accent, marginBottom: "16px" } }, "📖 Financial Concepts Glossary"));
+  div.appendChild(input("🔍 Concept search karo...", state.glossarySearch, e => {
+    state.glossarySearch = e.target.value; render();
+  }, { marginBottom: "16px" }));
+
+  filtered.forEach(g => {
+    const gc = el('div', {
+      style: { background: c().card, border: `1px solid ${c().border}`, borderRadius: "12px", padding: "14px", marginBottom: "10px" }
+    });
+    gc.appendChild(el('span', { style: { fontWeight: "700", color: c().accent, fontSize: "15px" } }, g.term));
+    gc.appendChild(el('p', { style: { color: c().sub, fontSize: "13px", margin: "4px 0 0" } }, g.def));
+    div.appendChild(gc);
+  });
+  return div;
+}
+
+function renderBookmarks() {
+  const bk = EVENTS.filter(e => state.bookmarks.includes(e.id));
+  const div = el('div', { style: { padding: "16px", maxWidth: "900px", margin: "0 auto" } });
+  div.appendChild(el('h2', { style: { color: c().accent, marginBottom: "16px" } }, "📌 Bookmarked Events"));
+
+  if (bk.length === 0) {
+    div.appendChild(el('p', { style: { color: c().sub } }, "Koi bookmark nahi hai abhi. Events mein jaake bookmark karo!"));
+  } else {
+    bk.forEach(ev => {
+      const bc = el('div', {
+        className: 'card-hover',
+        style: { background: c().card, border: `1px solid ${c().border}`, borderRadius: "12px", padding: "14px", marginBottom: "12px", cursor: "pointer", display: "flex", alignItems: "center" }
+      });
+      bc.addEventListener('click', () => setState({ selectedEvent: ev, tab: "detail", activeSection: "story" }));
+      bc.appendChild(el('span', { style: { fontSize: "24px" } }, ev.emoji));
+      bc.appendChild(el('span', { style: { fontWeight: "700", marginLeft: "10px" } }, ev.title));
+      bc.appendChild(badge(c().accent3, String(ev.year)));
+      div.appendChild(bc);
+    });
+  }
+  return div;
+}
+
+// ---- MAIN RENDER ----
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  document.body.className = state.dark ? 'dark' : 'light';
+  document.body.style.background = c().bg;
+  document.body.style.color = c().text;
+
+  // Notification
+  if (state.notification) {
+    const notifColor = state.notification.type === "levelup" ? c().accent2 : state.notification.type === "xp" ? c().accent : c().card;
+    const notif = el('div', {
+      className: 'notif',
+      style: {
+        position: "fixed", top: "70px", right: "16px", background: notifColor, color: "#fff",
+        padding: "10px 20px", borderRadius: "10px", zIndex: "999", fontWeight: "700", fontSize: "14px",
+        boxShadow: "0 4px 20px rgba(0,0,0,0.4)"
+      }
+    }, state.notification.msg);
+    app.appendChild(notif);
+  }
+
+  // Nav
+  const nav = el('div', {
+    style: {
+      background: c().card, borderBottom: `1px solid ${c().border}`, padding: "12px 20px",
+      display: "flex", alignItems: "center", justifyContent: "space-between",
+      position: "sticky", top: "0", zIndex: "100",
+      boxShadow: state.dark ? "0 2px 20px rgba(0,0,0,0.5)" : "0 2px 10px rgba(0,0,0,0.1)"
+    }
+  });
+
+  const logo = el('div', { style: { fontWeight: "800", fontSize: "16px", cursor: "pointer" } }, "🏛️ FinCrisis");
+  logo.addEventListener('click', () => setState({ tab: "home" }));
+  nav.appendChild(logo);
+
+  const navBtns = el('div', { style: { display: "flex", gap: "6px", flexWrap: "wrap" } });
+  [["home", "🏠 Home"], ["events", "📚 Events"], ["timeline", "⏳ Timeline"], ["glossary", "📖 Glossary"], ["bookmarks", "📌 Bookmarks"]].forEach(([t, icon]) => {
+    navBtns.appendChild(btn(state.tab === t, icon, () => setState({ tab: t })));
+  });
+  const darkBtn = el('button', {
+    style: { background: "transparent", border: `1px solid ${c().border}`, borderRadius: "8px", padding: "6px 10px", cursor: "pointer", fontSize: "14px", color: c().text }
+  }, state.dark ? "☀️" : "🌙");
+  darkBtn.addEventListener('click', () => setState({ dark: !state.dark }));
+  navBtns.appendChild(darkBtn);
+  nav.appendChild(navBtns);
+  app.appendChild(nav);
+
+  // Content
+  let content;
+  if (state.tab === "home") content = renderHome();
+  else if (state.tab === "events") content = renderEvents();
+  else if (state.tab === "detail") content = renderDetail();
+  else if (state.tab === "timeline") content = renderTimeline();
+  else if (state.tab === "glossary") content = renderGlossary();
+  else if (state.tab === "bookmarks") content = renderBookmarks();
+
+  if (content) app.appendChild(content);
+}
+
+render();
+</script>
+</body>
+</html>
